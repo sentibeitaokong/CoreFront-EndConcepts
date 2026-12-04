@@ -8,7 +8,7 @@ import { withMermaid } from 'vitepress-mermaid-viewer'
 import footnote from 'markdown-it-footnote'
 import taskLists from 'markdown-it-task-lists'
 import { ab_mdit, jsdom_init } from 'markdown-it-any-block/node'
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { loadEnv } from 'vite'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
@@ -177,7 +177,6 @@ const config: UserConfigFn<DefaultTheme.Config> = async ({ mode }) => {
       },
       resolve: {
         alias: {
-          '@': fileURLToPath(new URL('../../src', import.meta.url)),
           // AnyBlock 的 exports 只声明了 "." 和 "./node"，裸导入子路径会被拒绝，
           // 这里显式映射到包内实际文件
           'markdown-it-any-block/styles.css': anyBlockStyles,
@@ -217,6 +216,7 @@ const config: UserConfigFn<DefaultTheme.Config> = async ({ mode }) => {
         { rel: 'icon', href: '/CoreFront-EndConcepts/img/myAddress.svg' },
       ],
       ['meta', { name: 'docsearch:lang', content: 'zh-CN' }],
+      ['meta', { name: 'algolia-site-verification', content: '5CA3D516A654B01F' }],
     ], //要在页面 HTML 的 <head> 标签中呈现的其他元素
     // 首屏优化（一）：hero 图只有首页渲染，全站预取它等于让每篇文章都白下载一张图。
     // transformHead 的返回值是「追加」到已有 head 上的（mergeHead 只对 <meta> 去重），
@@ -275,13 +275,6 @@ const config: UserConfigFn<DefaultTheme.Config> = async ({ mode }) => {
       },
     },
     themeConfig: {
-      /*   markdown: {
-                   // Shiki 主题配置
-                   theme: {
-                       light: 'material-theme-lighter', // 亮色模式下的主题
-                       dark: 'material-theme-palenight' // 暗色模式下的主题
-                   }
-               },*/
       logo: {
         src: '/img/blog.svg',
         width: 24, // 明确告诉浏览器宽度
