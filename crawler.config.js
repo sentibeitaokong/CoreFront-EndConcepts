@@ -7,7 +7,7 @@
 // appId 不是密钥；apiKey 是写入型密钥，后台已保存真实值，
 // 切勿提交真实 apiKey 到仓库，粘贴配置时保留后台里的那一行即可。
 new Crawler({
-  appId: 'DFG51LWWFT',
+  appId: 'LQ0ZTS4SKC',
   apiKey: 'REPLACE_WITH_BACKEND_API_KEY',
   indexPrefix: '',
   rateLimit: 8,
@@ -18,16 +18,24 @@ new Crawler({
   // VitePress 静态站点关闭 JS 渲染更快更省额度；若有客户端异步正文再改为 true
   renderJavaScript: false,
 
-  startUrls: ['https://sentibeitaokong.github.io/Python-Docs/'],
-  sitemaps: ['https://sentibeitaokong.github.io/Python-Docs/sitemap.xml'],
-  discoveryPatterns: ['https://sentibeitaokong.github.io/Python-Docs/**'],
-  exclusionPatterns: ['https://sentibeitaokong.github.io/Python-Docs/404.html'],
+  startUrls: ['https://sentibeitaokong.github.io/CoreFront-EndConcepts/'],
+  sitemaps: [
+    'https://sentibeitaokong.github.io/CoreFront-EndConcepts/sitemap.xml',
+  ],
+  discoveryPatterns: [
+    'https://sentibeitaokong.github.io/CoreFront-EndConcepts/**',
+  ],
+  exclusionPatterns: [
+    'https://sentibeitaokong.github.io/CoreFront-EndConcepts/404.html',
+  ],
   ignoreCanonicalTo: false,
 
   actions: [
     {
-      indexName: 'Python-Docs',
-      pathsToMatch: ['https://sentibeitaokong.github.io/Python-Docs/**'],
+      indexName: 'CoreFront-EndConcepts',
+      pathsToMatch: [
+        'https://sentibeitaokong.github.io/CoreFront-EndConcepts/**',
+      ],
       recordExtractor: ({ $, helpers }) => {
         // 移除标题锚点、底部上下页导航与复制按钮，避免污染搜索结果
         $('.header-anchor, .VPDocFooter, button.copy').remove()
@@ -65,7 +73,7 @@ new Crawler({
 
   // 注意：仅在“新建索引”时应用；修改此处后需先删旧索引再重抓才会生效
   initialIndexSettings: {
-    'Python-Docs': {
+    'CoreFront-EndConcepts': {
       attributesForFaceting: ['type', 'lang', 'language', 'version'],
       attributesToRetrieve: [
         'hierarchy',
