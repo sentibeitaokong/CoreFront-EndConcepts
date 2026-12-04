@@ -8,3 +8,4 @@ stats.html
 .unlighthouse/
 .env.local
 .env.*.local
+crawler.config.js
