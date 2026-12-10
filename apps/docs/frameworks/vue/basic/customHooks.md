@@ -118,7 +118,7 @@ export function useFetch(url) {
 
 ```vue [MyComponent.vue]
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useFetch } from './useFetch'
 
 const userId = ref(1)
@@ -242,7 +242,7 @@ afterEach(() => scope.stop())
 
 ### 3.1 为什么官方强烈建议 Composable 返回带有 `ref` 的对象，而不是返回 `reactive` 对象？
 
-这是为了**保证结构赋值时的响应式安全**。
+这是为了**保证解构赋值时的响应式安全**。
 
 - **如果返回 `reactive`**：`return reactive({ x, y })`。当调用者执行解构 `const { x, y } = useMouse()` 时，`x` 和 `y` 会瞬间变成普通的值传递，彻底断开 Proxy 拦截，**永久失去响应式**。
 - **如果返回 `{ refX, refY }`**：由于里面包装的都是 `ref`，调用者执行 `const { x, y } = useMouse()` 解构后，拿到的 `x` 和 `y` 依然是独立的 `ref` 盒子，完美保持响应式。

@@ -256,8 +256,13 @@ js 语言存在一个顶层对象，它提供全局环境（即全局作用域�
 - 浏览器和 Web Worker 里面，`self`也指向顶层对象，但是 Node 没有`self`。
 - Node 里面，顶层对象是`global`，但其他环境都不支持。
 
+ES2020 引入了 `globalThis` 作为统一的顶层对象；在不支持 `globalThis` 的旧环境中，可以通过立即执行函数（IIFE）兼容获取：
+
 ```js
-var globalThis = function () {
+var getGlobal = function () {
+  if (typeof globalThis !== 'undefined') {
+    return globalThis
+  }
   if (typeof self !== 'undefined') {
     return self
   }
@@ -269,6 +274,8 @@ var globalThis = function () {
   }
   throw new Error('unable to locate global object')
 }
+
+var globalObj = getGlobal()
 ```
 
 ## 6. 常见问题 (FAQ) 与 避坑指南

@@ -93,9 +93,9 @@ new Blob([blob1, blob2]) // 多个 Blob 拼接
 
 ```javascript
 // 第二个参数只有 type 和 endings
-const csv = new Blob(['a,b\r\n1,2'], {
+const csv = new Blob(['a,b\n1,2'], {
   type: 'text/csv',
-  endings: 'native', // 保留 \r\n；默认 'transparent' 会把 \r\n 规范化成 \n
+  endings: 'native', // 将换行符转为当前宿主系统的换行符（如 Windows 下转为 \r\n）；默认 'transparent' 则原样保留不做转换
 })
 
 // BlobPart 可以是字符串、Blob、ArrayBuffer、TypedArray、DataView

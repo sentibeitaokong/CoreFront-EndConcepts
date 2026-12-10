@@ -54,8 +54,16 @@ type AvailableStatus = MyExclude<'success' | 'failed' | 'pending', 'failed'>
 有时候你不需要它自动分配，你希望把 `string | number` 当作一个完整的实体去对比。解决方法是**用方括号包裹**起来。
 
 ```typescript
-// 严格判断 T 是否完全等于 U
-type IsStrictlyEqual<T, U> = [T] extends [U] ? true : false
+// 关闭分发，将联合类型作为一个整体进行子类型检查
+type ToArrayNonDist<T> = [T] extends [any] ? T[] : never
+type Result = ToArrayNonDist<string | number> // (string | number)[]
+
+// 注意：[T] extends [U] 只是关闭分发后的单向子类型检查（例如 [string] extends [string | number] 为 true），并非严格相等判断
+// 若要判断两个类型是否严格相等，通常借助函数签名对比：
+type IsStrictlyEqual<T, U> =
+  (<G>() => G extends T ? 1 : 2) extends <G>() => G extends U ? 1 : 2
+    ? true
+    : false
 ```
 
 ## 3. `infer` 模式匹配与提取
@@ -340,7 +348,7 @@ type R = ReplaceAllTail<'a-b-c', '-', '_'> // 'a_b_c'
 
 ### 7.5 怎么让条件类型不要把联合类型拆开？
 
-**解法**：用方括号把两侧包起来，`[T] extends [U]` 就把 `string | number` 当成一个完整的实体去比较了，可以做严格的全等判断。
+**解法**：用方括号把两侧包起来，`[T] extends [U]` 就能关闭分发行为，把 `string | number` 当成一个完整的实体做单向子类型检查（注意它只是关闭分发，并非判断 `T` 与 `U` 严格相等）。
 
 ### 7.6 `infer` 为什么写在别处会报错？
 

@@ -79,7 +79,7 @@ ExecutionContext = {
 
 #### 1.3.1 This Binding
 
-- **全局**上下文：`this` 指向全局对象（浏览器 `window`，Node 中指向当前文件的 `module` 对象）。
+- **全局**上下文：`this` 指向全局对象（浏览器中为 `window`；Node.js CommonJS 模块顶层 `this` 指向当前模块的 `module.exports`，ES Module 顶层 `this` 为 `undefined`）。
 - **函数**上下文：`this` 取决于函数的调用方式——默认绑定、隐式绑定、显式绑定（硬绑定）、`new` 绑定、箭头函数，详见 [this 全面解析](/js/basic/this)。
 
 #### 1.3.2 词法环境 (Lexical Environment)
@@ -96,21 +96,21 @@ ExecutionContext = {
 | 类型     | 函数环境         | 存储函数内定义的变量，环境记录含 `arguments` 对象；外部引用可为全局环境或外层函数环境        |
 
 ```js
-GlobalExectionContext = {           // 全局执行上下文
+GlobalExecutionContext = {          // 全局执行上下文
   LexicalEnvironment: {             // 词法环境
     EnvironmentRecord: {            // 环境记录
       Type: "Object",               // 全局环境
-      outer: <null>                 // 对外部环境的引用
-    }
+    },
+    outer: <null>                   // 对外部环境的引用
   }
 }
 
-FunctionExectionContext = {         // 函数执行上下文
+FunctionExecutionContext = {        // 函数执行上下文
   LexicalEnvironment: {             // 词法环境
     EnvironmentRecord: {            // 环境记录
       Type: "Declarative",          // 函数环境
-      outer: <Global or outer function environment reference>
-    }
+    },
+    outer: <Global or outer function environment reference>
   }
 }
 ```

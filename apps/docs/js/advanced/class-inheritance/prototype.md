@@ -39,8 +39,8 @@ console.log(myCar.getDetails()) // "2021 Toyota Corolla"
 ### **1.2 new的实现原理**
 
 - 创建新对象: 创建一个全新的、空的 JavaScript 对象 {}。
-- 链接原型: 将这个新对象的[[Prototype]]（内部属性，可通过**proto**访问）链接到构造函数的 prototype 属性。
-- newObject.**proto** = Constructor.prototype
+- 链接原型: 将这个新对象的 `[[Prototype]]`（内部属性，可通过 `__proto__` 访问）链接到构造函数的 `prototype` 属性。
+- `newObject.__proto__ = Constructor.prototype`
 - 绑定 this: 将这个新对象绑定为函数调用的 this 上下文。
 - 返回新对象: 如果函数没有显式 return 一个对象，则自动返回这个新创建的对象。
 
@@ -178,7 +178,7 @@ var test = new Bar() // 创建 Bar 的一个新实例
 console.log(test)
 ```
 
-**基本类型**来说是**只读**的,因为创建他们的是只读的原生构造函数 **`（native constructors）`**，这也说明了依赖一个对象的 **`constructor`** 属性并**不安全**。
+对**基本类型**修改 `constructor` 不会生效：因为访问或赋值基本类型的属性时，JavaScript 会临时创建一个**包装对象**，赋值只发生在这个临时包装对象上，语句结束后该临时对象即被销毁（严格模式下还会直接抛出 `TypeError`），这也说明了依赖一个对象的 **`constructor`** 属性并**不安全**。
 
 ```js
 function Type() {}
@@ -638,7 +638,7 @@ console.log(cat2.hobbies) // ['sleeping', 'eating', 'playing'] (cat2 被影响�
 `A instanceof B` 运算符检查的是 `B.prototype` 对象是否出现在 `A` 的**原型链**上。它不是检查 `A` 是否由 `B` 直接创建。
 
 ```js
-function instaceOf(target, origin) {
+function instanceOf(target, origin) {
   //循环遍历直到找到指定原型返回true，否则返回false
   let proto = target.__proto__
   while (true) {

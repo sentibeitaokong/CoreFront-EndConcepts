@@ -313,14 +313,14 @@ sequenceDiagram
     participant Host as 宿主平台（DOM / Native）
 
     Comp->>Rec: 1. 组件返回 React Element
-    Rec->>Rec: 2. 协调：构建 Fiber 树并 diff
+    Rec->>Rec: 2. 协调：构建 Fiber 树、diff 并在 completeWork 中调用 createInstance
     Rec->>Rec: 3. 标记副作用 (Placement/Update/Deletion)
     Rec->>Rec: 4. 根据 flags 遍历待提交 Fiber
 
     Note over Rec,Renderer: Commit 阶段
 
     Rec->>Renderer: 5. commitBeforeMutationEffects
-    Rec->>Renderer: 6. commitMutationEffects<br/>(createInstance, appendChild, removeChild...)
+    Rec->>Renderer: 6. commitMutationEffects<br/>(appendChild, insertBefore, commitUpdate, removeChild...)
     Renderer->>Host: 7. 执行实际的宿主操作
     Rec->>Renderer: 8. commitLayoutEffects<br/>(触发 useLayoutEffect)
     Host->>Host: 9. 浏览器计算布局并绘制

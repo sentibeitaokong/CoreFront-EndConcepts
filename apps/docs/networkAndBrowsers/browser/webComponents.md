@@ -132,12 +132,12 @@ this.dispatchEvent(
 
 [width(32,68)]
 
-| 选项                        | 说明                                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------------- |
-| `mode`                      | `'open'` 暴露 `element.shadowRoot`；`'closed'` 完全不暴露（内部仍可 `this.shadowRoot` 访问） |
-| `delegatesFocus`            | `true` 时点击阴影内任意位置会把焦点交给第一个可聚焦子元素（自定义输入控件必开）              |
-| `slotAssignment`            | `'named'`（默认）或 `'manual'` 手动分配子节点给插槽                                          |
-| `clonable` / `serializable` | 是否允许 `cloneNode()` 复制阴影内容 / `getHTML()` 序列化（较新）                             |
+| 选项                        | 说明                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mode`                      | `'open'` 暴露 `element.shadowRoot`；`'closed'` 完全不暴露（内部 `this.shadowRoot` 同样为 `null`，需自行保存返回值，如 `this.#shadow = this.attachShadow({ mode: 'closed' })`） |
+| `delegatesFocus`            | `true` 时点击阴影内任意位置会把焦点交给第一个可聚焦子元素（自定义输入控件必开）                                                                                                |
+| `slotAssignment`            | `'named'`（默认）或 `'manual'` 手动分配子节点给插槽                                                                                                                            |
+| `clonable` / `serializable` | 是否允许 `cloneNode()` 复制阴影内容 / `getHTML()` 序列化（较新）                                                                                                               |
 
 **Shadow Root 常用成员：**
 
@@ -169,13 +169,13 @@ class XbButton extends HTMLElement {
 
 [width(48,52)]
 
-| 成员                                             | 作用                                                  |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| `static formAssociated = true`                   | **必须声明**，否则表单完全无视该元素                  |
-| `this.attachInternals()`                         | 在 `constructor` 中调用一次，拿到 `internals`         |
-| `internals.setFormValue(value, state?)`          | 把值写进 `FormData` / `form.elements`，随表单一起提交 |
-| `internals.setValidity(flags, message, anchor?)` | 参与 `checkValidity()`，实现自定义校验消息            |
-| `internals.form` / `labels` / `name` / `type`    | 与表单、`<label>` 的联动元数据                        |
+| 成员                                                           | 作用                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------- |
+| `static formAssociated = true`                                 | **必须声明**，否则表单完全无视该元素                  |
+| `this.attachInternals()`                                       | 在 `constructor` 中调用一次，拿到 `internals`         |
+| `internals.setFormValue(value, state?)`                        | 把值写进 `FormData` / `form.elements`，随表单一起提交 |
+| `internals.setValidity(flags, message, anchor?)`               | 参与 `checkValidity()`，实现自定义校验消息            |
+| `internals.form` / `labels` / `validity` / `validationMessage` | 与表单、`<label>` 及校验状态的联动元数据              |
 
 ```js
 class XbInput extends HTMLElement {
@@ -258,7 +258,7 @@ slot.addEventListener('slotchange', () => {
 })
 ```
 
-> **两个易错点**：`slotchange` 只在**分配关系**变化时触发，插槽内容自身的属性变化（改文字、改 class）**不会**触发它——那些要用 `MutationObserver`（见 [MutationObserver](/networkAndBrowsers/browser/observerApi/mutationObserver)）；`assignedNodes()` 默认不含文本节点，需要 `{ flatten: true }` 时才会把回退内容和文本也算进来。
+> **两个易错点**：`slotchange` 只在**分配关系**变化时触发，插槽内容自身的属性变化（改文字、改 class）**不会**触发它——那些要用 `MutationObserver`（见 [MutationObserver](/networkAndBrowsers/browser/observerApi/mutationObserver)）；`assignedNodes()` 默认就包含文本节点（若只要元素节点请用 `assignedElements()`），传入 `{ flatten: true }` 是为了展开嵌套插槽并包含未分配时的回退内容。
 
 ### 3.2 模版
 
@@ -305,12 +305,12 @@ Shadow DOM 的强隔离性有时会阻碍主题定制，需使用标准接口进
 
 [width(19,39,42)]
 
-| 方案              | 语义                                                 | 外部用法                           |
-| ----------------- | ---------------------------------------------------- | ---------------------------------- |
-| **CSS 变量**      | 开放「可调参数」，粒度最细、也最稳                   | `app-btn { --app-button-bg: red }` |
-| **`::part`**      | 组件显式用 `part="button"` 开放某个节点的样式控制权  | `app-btn::part(button) { ... }`    |
-| **`exportparts`** | 嵌套组件把内层的 part 再导出给最外层（多层封装必用） | `<inner-btn exportparts="button">` |
-| **`::slotted()`** | 定制**从外部插进来**的节点样式                       | `user-panel::slotted(h2) { ... }`  |
+| 方案              | 语义                                                                                | 外部用法                           |
+| ----------------- | ----------------------------------------------------------------------------------- | ---------------------------------- |
+| **CSS 变量**      | 开放「可调参数」，粒度最细、也最稳                                                  | `app-btn { --app-button-bg: red }` |
+| **`::part`**      | 组件显式用 `part="button"` 开放某个节点的样式控制权                                 | `app-btn::part(button) { ... }`    |
+| **`exportparts`** | 嵌套组件把内层的 part 再导出给最外层（多层封装必用）                                | `<inner-btn exportparts="button">` |
+| **`::slotted()`** | **在组件内部（Shadow DOM 样式中）**定制外部插进来的顶层节点样式（外部样式表写无效） | 组件内部：`::slotted(h2) { ... }`  |
 
 **由内向外（组件感知环境）：**
 

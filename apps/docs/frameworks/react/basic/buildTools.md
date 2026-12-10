@@ -131,7 +131,7 @@ import React from 'react'
 import { useState } from 'react'
 ```
 
-### 4.4 `vite.config.ts` 里配了路径别名 (`@`)，为什么在写代码时依然没有提示，按住 Ctrl 也无法跳转？
+### 3.4 `vite.config.ts` 里配了路径别名 (`@`)，为什么在写代码时依然没有提示，按住 Ctrl 也无法跳转？
 
 这是典型的前端工具链“**分权管控**”导致的错位。
 

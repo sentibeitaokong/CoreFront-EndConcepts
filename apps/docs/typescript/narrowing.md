@@ -225,13 +225,16 @@ const filtered = values.filter((v): v is string => v !== null)
 **解法二**：使用 TS 5.5+ 的自动推导（它会为这类回调推断出类型谓词），但要注意推导规则并不覆盖所有写法，复杂场景仍建议显式标注。
 
 ```ts
-// TS 5.5+ 把回调推断为 (v: string | null) => v is string
-const filtered = values.filter(v => v !== null)
+// TS 5.5+ 会直接把这类简单判断函数推断为类型谓词（不依赖调用上下文）
+const isNonNull = (v: string | null) => v !== null
+// 自动推导为 (v: string | null) => v is string
+
+const filtered = values.filter(isNonNull)
 // filtered 的类型是 string[]
 
-// ❌ 脱离调用上下文（没有期望的签名）时不会推导
-const isNonNull = (v: string | null) => v !== null
-// 类型仍是 (v: string | null) => boolean，不是类型谓词
+// ❌ 显式标注了返回类型 `: boolean` 时不会自动推导为类型谓词
+const isNonNullBool = (v: string | null): boolean => v !== null
+// 类型为 (v: string | null) => boolean，filter 结果仍为 (string | null)[]
 ```
 
 **解法三**：`flatMap` 顶替。

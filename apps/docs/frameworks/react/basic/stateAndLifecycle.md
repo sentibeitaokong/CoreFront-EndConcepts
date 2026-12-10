@@ -259,6 +259,7 @@ class ClassicLifecycleDemo extends Component {
     // 唯一可以直接给 this.state 赋值的地方，绝不能写 setState！
     this.state = {
       count: 0,
+      prevMultiplier: null,
       derivedValue: null,
     }
     this.scrollRef = React.createRef()
@@ -272,9 +273,12 @@ class ClassicLifecycleDemo extends Component {
   // ---------------------------------------------------------
   static getDerivedStateFromProps(nextProps, prevState) {
     console.log('2/5. [getDerivedStateFromProps]: 根据 props 计算衍生 state。')
-    if (nextProps.multiplier !== prevState.derivedValue) {
+    if (nextProps.multiplier !== prevState.prevMultiplier) {
       // 返回一个对象来更新 state，或者返回 null 表示不更新
-      return { derivedValue: nextProps.multiplier * 2 }
+      return {
+        prevMultiplier: nextProps.multiplier,
+        derivedValue: nextProps.multiplier * 2,
+      }
     }
     return null
   }

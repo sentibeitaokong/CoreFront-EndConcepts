@@ -46,7 +46,7 @@ Canvas 中唯一能直接绘制的形状。
 - `ctx.moveTo(x, y)`: 抬起画笔，移动到某点。
 - `ctx.lineTo(x, y)`: 画直线到某点。
 - `ctx.arc(x, y, r, startAngle, endAngle, counterclockwise)`: 画圆/弧。
-  - _注意：角度用弧度制。360度 = `2 _ Math.PI`\*。
+  - _注意：角度用弧度制。360 度 = `2 * Math.PI`_。
 - `ctx.closePath()`: 自动闭合路径 (连接起点和终点)。
 - **`ctx.stroke()`**: 真正开始描边。
 - **`ctx.fill()`**: 真正开始填充。

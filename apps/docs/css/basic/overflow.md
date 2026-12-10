@@ -83,7 +83,7 @@
 
 ## 5. `overflow` 与格式化上下文的联动
 
-`overflow` 为非 `visible` 时（`hidden`/`auto`/`scroll`/`clip`），会顺带触发两件「隐藏效果」：
+`overflow` 为 `hidden` / `auto` / `scroll` 时（注意：`clip` **不会**创建 BFC，也不会成为滚动容器），会顺带触发两件「隐藏效果」：
 
 - **创建 BFC（块级格式化上下文）**：`overflow: hidden` 是经典的「清除浮动/包裹浮动子元素」手段，可解决父容器高度塌陷。详见 [文档流](/css/basic/documentFlow#bfc)。
 - **成为滚动容器**：`overflow: auto/scroll` 的元素会成为其子元素的滚动边界，`position: sticky` 也会以它为参照物。
@@ -146,7 +146,7 @@
 
 ### 7.3 `overflow: hidden` 会裁剪阴影/定位吗？
 
-`overflow: hidden` 会裁剪**所有超出内容盒边界的内容**，包括 `box-shadow` 和 `position: absolute` 的子元素（若其定位参照物在这个容器内）。所以弹窗、下拉菜单等「需要浮出父容器」的元素，不要放进 `overflow: hidden` 的祖先里。
+`overflow: hidden` 会裁剪**所有超出内边距盒（padding box）边界的内容**，包括 `box-shadow` 和 `position: absolute` 的子元素（若其定位参照物在这个容器内）。所以弹窗、下拉菜单等「需要浮出父容器」的元素，不要放进 `overflow: hidden` 的祖先里。
 
 ### 7.4 `overflow: hidden` 和 `overflow: clip` 到底差在哪？
 

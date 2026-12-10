@@ -57,7 +57,7 @@ React、Vue 和 Angular 的诞生，标志着前端组件化真正进入了现�
 - **Props 向下（父传子）：** Vue 用 `defineProps`，React 直接读取函数参数，是单向数据流的基础。
 - **事件向上（子传父）：** Vue 用 `defineEmits` 触发自定义事件，React 通过父组件传入的回调函数（callback prop）实现。
 - **插槽 / children（内容分发）：** Vue 的默认插槽、具名插槽与作用域插槽（`<slot :row="row">`），React 的 `props.children` 与 Render Props，用于把结构交给父组件拼装。
-- **`v-model` / 受控组件：** 双向绑定本质是 `:value` + `@update:value` 的语法糖（Vue 3），React 则是 `value` + `onChange` 手动受控。
+- **`v-model` / 受控组件：** 双向绑定本质是 `:modelValue` + `@update:modelValue` 的语法糖（Vue 3 组件默认），React 则是 `value` + `onChange` 手动受控。
 - **跨层级 `provide` / `inject`：** 祖先向任意深度的后代注入数据（React 对应 `Context`），避免 Props 逐层透传。
 - **模板引用与暴露：** Vue 的 `ref` + `defineExpose`、React 的 `forwardRef` + `useImperativeHandle`，让父组件能调用子组件实例上的方法（如表单的 `validate`）。
 

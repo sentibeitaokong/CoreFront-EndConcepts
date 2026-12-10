@@ -14,7 +14,7 @@
 | **订阅者 (Subscriber)**             | 向调度中心注册自己感兴趣的事件。当事件发生时，它负责执行回调逻辑。             |
 | **调度中心 (Event Channel/Broker)** | 整个模式的核心。它维护订阅关系队列，负责接收发布者的消息并分发给对应的订阅者。 |
 
-一句话概括：**把“**谁发的**”和“**谁收的**”彻底拆开，中间只留一条事件通道。** 发布者只认识「事件名」，订阅者也只认识「事件名」，双方在编译期与运行期都可以互不引用。
+一句话概括：**把“谁发的”和“谁收的”彻底拆开，中间只留一条事件通道。** 发布者只认识「事件名」，订阅者也只认识「事件名」，双方在编译期与运行期都可以互不引用。
 
 ### 1.2 结构
 
@@ -77,8 +77,10 @@ class EventEmitter {
 
   // 发布：调度中心通知所有相关的订阅者
   emit(eventName, ...args) {
-    if (this.handlers[eventName]) {
-      this.handlers[eventName].forEach(cb => cb(...args))
+    const callbacks = this.handlers[eventName]
+    if (callbacks) {
+      // 遍历浅拷贝，避免 once 内部 off/splice 修改原数组导致跳过下一个监听器
+      callbacks.slice().forEach(cb => cb(...args))
     }
   }
 

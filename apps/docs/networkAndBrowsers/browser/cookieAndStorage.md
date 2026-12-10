@@ -300,7 +300,7 @@ const res = await cache.match('/api/data')
 - **接口降级**：网络失败时 `match('/api/xxx')` 返回上一次的响应，页面不至于空白。
 - **边缓存边返回**：Service Worker 里 `fetch` 拿到响应用 `tee()` 分流，一份回页面、一份写缓存。
 
-> 两个易错点：`cache.put()` 只接受**同源**响应（跨源资源需 `mode: 'no-cors'` 的不透明响应，且读不出内容、无法判断状态码）；`cache.add()` 只认 GET，带 `POST` 的请求会直接抛错。
+> 两个易错点：`cache.put()` 接受**同源**响应及正常的 **CORS 跨源**响应（未开启 CORS 的跨源资源只能缓存 `mode: 'no-cors'` 的不透明响应，且读不出内容、无法判断状态码）；`cache.add()` 只认 GET，带 `POST` 的请求会直接抛错。
 
 详见 [Service Worker 与 PWA](/networkAndBrowsers/caching/serviceWorkerPwa)。
 

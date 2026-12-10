@@ -326,7 +326,7 @@ const pageLoadTime = nav.loadEventEnd - nav.startTime
 | `type`                                | 导航类型（navigate / reload / back_forward / prerender） | 区分缓存/回退    |
 | `redirectCount`                       | 重定向次数                                               | 重定向链过长     |
 | `transferSize`                        | 传输总大小（含响应头）                                   | 带宽占用         |
-| `encodedBodySize` / `decodedBodySize` | 压缩前 / 后文档体积                                      | 压缩是否生效     |
+| `encodedBodySize` / `decodedBodySize` | 压缩后 / 解压后文档体积                                  | 压缩是否生效     |
 
 > **`activationStart` 是预渲染场景的关键字段**：页面若由 Speculation Rules 预渲染后再激活，`navigationStart` → `activationStart` 这段时间里用户**还停留在上一个页面**，根本没有看到这一页。算用户感知耗时时要把这段时间剔掉（所有时间戳都减去 `activationStart`），否则预渲染会把指标算得虚高或虚低。SPA 的软导航同理——它不产生新的 `navigation` 条目，只能自己用 `mark` / `measure` 打点（见 3.6、6.5）。
 
@@ -566,7 +566,7 @@ new PerformanceObserver(list => {
 ```
 
 - **优化核心**：减少主线程阻塞，避免执行冗长的同步 JavaScript 任务（Long Tasks）。
-- **延迟三段拆解**：`entry.duration` 可以拆成「输入延迟（`processingStart - startTime`）+ 事件处理（`processingEnd - processingStart`）+ 呈现延迟（`duration - processingEnd`）」——分别对应主线程被别的任务占住、回调自身太重、渲染排队。先定位是哪一段超了，优化方向才明确。
+- **延迟三段拆解**：`entry.duration` 可以拆成「输入延迟（`processingStart - startTime`）+ 事件处理（`processingEnd - processingStart`）+ 呈现延迟（`(startTime + duration) - processingEnd`）」——分别对应主线程被别的任务占住、回调自身太重、渲染排队。先定位是哪一段超了，优化方向才明确。
 
 ### 4.4 CLS (Cumulative Layout Shift) - 累积布局偏移
 

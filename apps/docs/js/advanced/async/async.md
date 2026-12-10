@@ -585,10 +585,13 @@ function chainAnimationsPromise(elem, animations) {
 
   // 使用then方法，添加所有动画
   for (let anim of animations) {
-    p = p.then(function (val) {
-      ret = val
-      return anim(elem)
-    })
+    p = p
+      .then(function () {
+        return anim(elem)
+      })
+      .then(function (val) {
+        ret = val
+      })
   }
 
   // 返回一个部署了错误捕捉机制的Promise

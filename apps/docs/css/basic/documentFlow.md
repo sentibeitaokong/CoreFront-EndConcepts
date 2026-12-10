@@ -45,7 +45,7 @@
 
 这是结合了前两者优点的混合模式。在 Flexbox 流行之前，常用于制作导航栏或并排排列的卡片。
 
-- **默认元素**：`<img>`, `<input>`, `<button>`, `<textarea>`。
+- **默认元素**：`<input>`, `<button>`, `<textarea>` 等表单控件（注：`<img>` 默认 `display` 为 `inline`，属于**行内替换元素**，能设置宽高是因为替换元素特性而非 `inline-block`）。
 - **行为特征**：
   - **对外像 Inline**：可以和其他元素并排在一行。
   - **对内像 Block**：可以完整支持盒模型，设置 `width`, `height`, `margin`, `padding` 均有效。

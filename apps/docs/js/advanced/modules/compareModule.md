@@ -514,10 +514,12 @@ export const foo = cjsModule.foo
 
 另一种做法是在`package.json`文件的`exports`字段，指明两种格式模块各自的加载入口。
 
-```js
-"exports"：{
-  "require": "./index.js"，
-  "import": "./esm/wrapper.js"
+```json
+{
+  "exports": {
+    "require": "./index.js",
+    "import": "./esm/wrapper.js"
+  }
 }
 ```
 

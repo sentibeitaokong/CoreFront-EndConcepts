@@ -568,7 +568,7 @@ export function applyOptions(instance: ComponentInternalInstance) {
 
   // 2. 解析 Inject (注入)
   // 必须在 data/methods 之前解析，因为它们可能依赖注入的数据
-  const { injectOptions } = options
+  const { inject: injectOptions } = options
   if (injectOptions) {
     resolveInjections(injectOptions, ctx, publicThis)
   }
@@ -1127,7 +1127,7 @@ export function normalizeVNode(child: any): VNode {
 
 //clone VNode
 export function cloneIfMounted(child) {
-  // 已挂载（el 非 null）且不是 HOISTED、也不是 memo 的 VNode 才需要克隆
+  // 未挂载（el === null）且非 HOISTED，或者带有 memo 的 VNode 直接复用；否则（已挂载或静态提升的 HOISTED 节点）需要克隆
   return (child.el === null && child.patchFlag !== PatchFlags.HOISTED) ||
     child.memo
     ? child
@@ -1435,7 +1435,7 @@ export function normalizeVNode(child: any): VNode {
 
 //clone VNode
 export function cloneIfMounted(child) {
-  // 已挂载（el 非 null）且不是 HOISTED、也不是 memo 的 VNode 才需要克隆
+  // 未挂载（el === null）且非 HOISTED，或者带有 memo 的 VNode 直接复用；否则（已挂载或静态提升的 HOISTED 节点）需要克隆
   return (child.el === null && child.patchFlag !== PatchFlags.HOISTED) ||
     child.memo
     ? child
@@ -1620,7 +1620,7 @@ export function updateProps(
     if (rawPrevProps) {
       for (const key in rawPrevProps) {
         if (!rawProps || !(key in rawProps)) {
-          if (options) {
+          if (options && hasOwn(options, key)) {
             // 声明过的 prop 被移除：恢复默认值，而不是直接 delete
             props[key] = resolvePropValue(
               options,

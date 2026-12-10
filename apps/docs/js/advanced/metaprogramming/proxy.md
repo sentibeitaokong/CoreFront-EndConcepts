@@ -454,13 +454,14 @@ myObj.foo === myObj // true
 
 上面代码中，设置`myObj.foo`时`myObj`并没有`foo`属性，引擎会沿原型链去找。`myObj`的原型`proxy`是一个 Proxy 实例，设置它的`foo`属性会触发`set`方法，这时第四个参数`receiver`指向原始赋值行为所在的对象`myObj`。
 
-注意，如果目标对象自身的某个属性不可写，那么`set`方法将不起作用。
+注意，如果目标对象自身的某个属性不可写且不可配置，那么 `set` 陷阱将无法修改该属性；如果 `set` 陷阱仍然返回真值且赋值的新值与原值不同，会违反 Proxy 不变量并直接抛出 `TypeError`。
 
 ```js
 const obj = {}
 Object.defineProperty(obj, 'foo', {
   value: 'bar',
   writable: false,
+  configurable: false,
 })
 
 const handler = {
@@ -472,10 +473,10 @@ const handler = {
 
 const proxy = new Proxy(obj, handler)
 proxy.foo = 'baz'
-proxy.foo // "bar"
+// TypeError: 'set' on proxy: trap returned truish for property 'foo' which exists in the proxy target as a non-configurable and non-writable data property with a different value
 ```
 
-上面代码中，`obj.foo`属性不可写，Proxy 对这个属性的`set`代理将不会生效。
+上面代码中，`obj.foo` 不可写且不可配置，`set` 陷阱在传入新值 `'baz'` 时返回了 `true`，触发不变量校验并抛出 `TypeError`。
 
 注意，`set`代理应当返回一个布尔值。严格模式下，`set`代理如果没有返回`true`，就会报错。
 

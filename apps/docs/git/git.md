@@ -30,11 +30,12 @@ Git 是一个**分布式版本控制系统（DVCS）**，由Linus Torvalds 于 2
 
 **数据流转方向：**
 
-```markdown
+```text
 工作目录 --git add--> 暂存区 --git commit--> 本地仓库 --git push--> 远程仓库
-^ |
-| --git fetch / git pull-- |
-+--- git checkout / git restore / git merge --------------------+
+   ^                                            ^                      |
+   |                                            +---- git fetch -------+
+   +------ git checkout / git restore ----------+                      |
+   +--------------------------- git pull ------------------------------+
 ```
 
 ### 2.1 三种状态

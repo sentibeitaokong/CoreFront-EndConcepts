@@ -90,7 +90,7 @@ Rollup 从入口开始，递归解析每一个文件。对于每一个文件，�
 
 ![Logo](/img/vite.png)
 
-## 2.Vite 凭什么这么快？
+## 2. Vite 凭什么这么快？
 
 Vite之所以能在毫秒级启动，核心在于它在开发环境和生产环境采用了**两套完全不同的架构模型**。
 
@@ -337,11 +337,9 @@ export default defineConfig({
       ext: '.gz',
     }),
   ],
-  build: {
-    // 极速剔除 console 和 debugger
-    esbuild: {
-      drop: ['console', 'debugger'],
-    },
+  // 极速剔除 console 和 debugger（esbuild 为顶层配置项）
+  esbuild: {
+    drop: ['console', 'debugger'],
   },
 })
 ```

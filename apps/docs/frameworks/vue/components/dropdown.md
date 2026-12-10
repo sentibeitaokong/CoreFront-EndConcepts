@@ -55,7 +55,7 @@ description: DropDown 组件的文档
 
 | 属性名         | 说明                                                     | 类型                                           | 默认值 |
 | -------------- | -------------------------------------------------------- | ---------------------------------------------- | ------ |
-| placement      | `Tooltip` 出现的位置                                     | `enum` - `'left'\| 'top'\| 'right'\| 'bottom'` | right  |
+| placement      | `DropDown` 下拉菜单出现的位置                            | `enum` - `'left'\| 'top'\| 'right'\| 'bottom'` | right  |
 | trigger        | 下拉框的触发方式（用于显示），在受控模式下无效。         | `enum` - `'hover'\| 'click'`                   | click  |
 | menuOptions    | 菜单选项，每项包含 `label`、`key`、`disabled`、`divided` | `array`                                        | —      |
 | hideAfterClick | 点击菜单项后是否隐藏下拉菜单                             | `boolean`                                      | true   |

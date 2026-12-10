@@ -130,11 +130,14 @@ background: repeating-linear-gradient(
 **错误写法**：
 
 ```css
-background: linear-gradient(red, blue);
-background-color: green; /* 这句覆盖了上一句 */
+background-color: green;
+background: linear-gradient(
+  red,
+  blue
+); /* 简写 background 会把未指定的 background-color 重置为 transparent */
 ```
 
-**原因**：`background` 是简写属性。后写的属性会覆盖先写的。而且渐变属于 `background-image`。
+**原因**：`background` 是简写属性，它会把所有未显式声明的子属性重置为默认值（如 `background-color: transparent`）。而渐变属于 `background-image`，如果先写 `background-color` 再写简写 `background`，兜底背景色就会被重置覆盖。
 
 **正确写法**：
 

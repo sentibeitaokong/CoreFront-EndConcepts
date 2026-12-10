@@ -102,7 +102,7 @@ const [totalPrice, setTotalPrice] = useState(0)
 // 每次 setItems 都要记得同步 setTotalPrice —— 极易出错
 
 // 直接派生
-const items = useAtom(itemsAtom)
+const items = useAtomValue(itemsAtom) // 或 const [items] = useAtom(itemsAtom)
 const totalPrice = useMemo(
   () => items.reduce((sum, i) => sum + i.price, 0),
   [items],

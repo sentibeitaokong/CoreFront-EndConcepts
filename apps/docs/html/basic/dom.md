@@ -72,7 +72,7 @@ DOM API 是由一系列的接口（方法和属性）组成的，它允许我们
 
 #### 1.2.5 **修改节点样式**
 
-[width(20,80)]
+[width(12,88)]
 
 | 属性        | 描述                                                                                                                    |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -93,13 +93,20 @@ ES6+ 与 DOM 标准新增了一批「动词化」方法，取代繁琐的 `appen
 const list = document.getElementById('list')
 const p = document.getElementById('first')
 
-// 在 p 之前插入
-p.before('<p>插入到前面</p>') // 支持 HTML 字符串
+const prev = document.createElement('p')
+prev.textContent = '插入到前面'
+const next = document.createElement('p')
+next.textContent = '插入到后面'
+const replacement = document.createElement('p')
+replacement.textContent = '替换后的内容'
+
+// 在 p 之前插入（传入字符串时会作为纯文本插入，不会解析 HTML）
+p.before(prev)
 // 在 p 之后插入
-p.after('<p>插入到后面</p>')
+p.after(next)
 
 // 替换 p 自身
-p.replaceWith('<p>替换后的内容</p>')
+p.replaceWith(replacement)
 
 // 删除 p 自身
 p.remove()
@@ -112,7 +119,7 @@ p.remove()
 | 旧 API                        | 现代 API             | 语义            |
 | ----------------------------- | -------------------- | --------------- |
 | `parent.insertBefore(n, ref)` | `ref.before(n)`      | 插入到 ref 之前 |
-| `parent.appendChild(n)`       | `ref.after(n)`       | 插入到 ref 之后 |
+| `parent.appendChild(n)`       | `parent.append(n)`   | 追加到末尾      |
 | `parent.replaceChild(n, old)` | `old.replaceWith(n)` | 替换节点        |
 | `parent.removeChild(child)`   | `child.remove()`     | 删除节点        |
 
@@ -120,7 +127,7 @@ p.remove()
 
 ```javascript
 list.replaceChildren() // 清空
-list.replaceChildren('<p>全新内容</p>') // 替换全部子节点
+list.replaceChildren(replacement) // 替换全部子节点（传入字符串同样只作为纯文本插入，不会解析 HTML）
 ```
 
 ### 2.3 相邻位置插入：`insertAdjacentElement` / `insertAdjacentText`
@@ -264,13 +271,13 @@ const shallow = el.cloneNode(false) // 浅克隆：只复制自身，不含任�
 
 `cloneNode` 复制的是**节点的属性和结构**，而不是**JS 运行时挂在它上面的东西**。
 
-[width(40,60)]
+[width(56,44)]
 
 | 会复制                                                           | 不会复制                                               |
 | ---------------------------------------------------------------- | ------------------------------------------------------ |
 | 所有 HTML 属性及其值（`class`、`id`、`data-*` 等）               | 通过 `addEventListener` 绑定的 JS 事件监听器           |
 | 内联样式 `style="..."` 与内联事件处理器（HTML 里写的 `onclick`） | 通过 JS 直接赋值的自定义属性（如 `el.customProp = 1`） |
-| 深克隆时的全部后代节点                                           | 表单控件的**当前值**（只保留 `value` 属性里的初始值）  |
+| 深克隆时的全部后代节点，以及 `<input>`/`<textarea>` 的当前值     | 通过 JS 绑定的 `el.onclick = fn` DOM0 事件属性         |
 
 ### 8.2 经典坑点
 
@@ -290,7 +297,9 @@ clone.click() // 不会触发，事件监听器没有被复制
 clone.id = '' // 清空，或生成一个新 id
 ```
 
-**3. 表单的当前值不会保留**
+**3. `<input>` / `<textarea>` 的当前值会被一并复制**
+
+按 WHATWG HTML 规范，克隆 `<input>` / `<textarea>` 时会复制其当前 `value` 及 dirty value flag（脏值标记）：
 
 ```html
 <input id="name" value="初始值" />
@@ -300,7 +309,7 @@ clone.id = '' // 清空，或生成一个新 id
 const input = document.getElementById('name')
 input.value = '用户输入的值'
 const clone = input.cloneNode(false)
-clone.value // "初始值"，而不是 "用户输入的值"
+clone.value // "用户输入的值"（如需恢复初始值，可手动赋值为 clone.defaultValue）
 ```
 
 ### 8.3 典型应用场景

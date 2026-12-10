@@ -33,7 +33,7 @@ class ColorPoint extends Point {
 }
 ```
 
-`constructor()` 和 `toString()` 内部都出现了 `super`，它在这里表示父类的构造函数，用来新建一个父类的实例对象。
+`constructor()` 和 `toString()` 内部都出现了 `super`，但含义不同：在 `constructor()` 中，`super()` 作为函数调用，代表父类的构造函数，用来新建一个父类的实例对象；在普通方法 `toString()` 中，`super` 作为对象使用，指向父类的原型对象（`Point.prototype`）。
 
 ES6 规定，子类必须在`constructor()`方法中调用`super()`，否则就会报错。这是因为子类自己的`this`对象，必须先通过父类的构造函数完成塑造，得到与父类同样的实例属性和方法，然后再对其进行加工，添加子类自己的实例属性和方法。如果不调用`super()`方法，子类就得不到自己的`this`对象。
 
@@ -178,7 +178,7 @@ class B extends A {}
 B.hello() // hello world
 ```
 
-注意，静态属性是通过浅拷贝实现继承的。
+注意，静态属性和静态方法是通过构造函数的**原型链**（`B.__proto__ === A`）实现继承的，而非拷贝。
 
 ```js
 class A {
@@ -191,14 +191,17 @@ class B extends A {
   }
 }
 
+A.foo = 200
+console.log(B.foo) // 200（沿原型链读取 A.foo，会同步受父类修改影响）
+
 const b = new B()
-B.foo // 99
-A.foo // 100
+B.foo // 199（B.foo-- 在 B 自身上创建了同名静态属性，遮蔽了 A.foo）
+A.foo // 200
 ```
 
-`B` 继承静态属性时采用**浅拷贝**，拷贝的是属性的值，所以 `A.foo` 和 `B.foo` 是两个彼此独立的属性。
+读取 `B.foo` 时会沿构造函数的原型链查找 `A.foo`，因此在 `B` 尚未写入自身 `foo` 属性之前，修改 `A.foo`（哪怕是基本类型）也会同步反映到 `B.foo`；执行 `B.foo--` 等价于 `B.foo = B.foo - 1`，此时才会在 `B` 自身上定义同名静态属性，从而遮蔽父类的 `A.foo`。
 
-但是，由于这种拷贝是浅拷贝，如果父类的静态属性的值是一个对象，那么子类的静态属性也会指向这个对象，因为浅拷贝只会拷贝对象的内存地址。
+如果父类的静态属性的值是一个对象，子类通过 `B.foo.n--` 修改其内部属性时，读取到的仍是原型链上 `A.foo` 指向的同一个对象，因此同样会影响父类。
 
 ```js
 class A {
@@ -217,7 +220,7 @@ B.foo.n // 99
 A.foo.n // 99
 ```
 
-浅拷贝只拷贝对象的内存地址，导致 `B.foo` 和 `A.foo` 指向同一个对象，子类修改它的属性值会影响到父类。
+因为 `B` 沿原型链访问到的 `B.foo` 与 `A.foo` 指向同一个对象，修改对象内部属性会同时影响父子类。
 
 ### 1.3 super 关键字
 
@@ -577,7 +580,7 @@ B.prototype.__proto__ = A.prototype
 class B extends A {}
 ```
 
-上面代码的`A`，只要是一个有`prototype`属性的函数，就能被`B`继承。由于函数都有`prototype`属性（除了`Function.prototype`函数），因此`A`可以是任意函数。
+上面代码的 `A`，只要是一个可构造（具有 `[[Construct]]` 内部方法且有 `prototype` 属性）的函数，或是 `null`，就能被 `B` 继承。注意并非所有函数都有 `prototype` 属性——例如箭头函数、`async` 函数、对象简写方法以及 `Function.prototype` 都没有 `prototype`（不可作为构造函数），不能被 `extends` 继承。
 
 下面，讨论两种情况。第一种，子类继承`Object`类。
 
@@ -869,7 +872,7 @@ class ColorPoint extends Point {
 
 - **实例属性和方法**：会继承，父类构造函数必定先运行一次。
 - **私有成员**：**不会**继承，`this.#p`、`this.#m()` 在子类中都会报错；父类若提供了 `getP()` 这类方法，子类可以借它间接读写私有属性。
-- **静态属性和静态方法**：会继承；注意静态属性是**浅拷贝**，值为对象时父子共享同一个对象。
+- **静态属性和静态方法**：会继承；通过构造函数原型链（`B.__proto__ === A`）继承，修改父类静态属性或共享对象内部属性都会影响子类。
 
 ### 4.5 类有哪两条继承链？
 
@@ -885,7 +888,7 @@ class ColorPoint extends Point {
 ### 4.7 继承 `Object` 时为什么 `super` 传参失效？
 
 - ES6 规定：一旦发现 `Object` 不是通过 `new Object()` 调用，就会忽略参数。
-- 因此 `new NewObj({ attr: true }).attr` 是 `false`，`super(...arguments)` 起不到传参作用。
+- 因此 `new NewObj({ attr: true }).attr` 是 `undefined`（`new NewObj({ attr: true }).attr === true` 为 `false`），`super(...arguments)` 起不到传参作用。
 
 ### 4.8 `super` 用在普通对象里可以吗？
 

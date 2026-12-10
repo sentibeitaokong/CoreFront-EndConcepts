@@ -173,8 +173,9 @@ Array.of() // []
 
 在当前数组内部将指定位置的成员复制到其他位置（覆盖），**修改当前数组**并返回它。
 
+<!-- prettier-ignore -->
 ```js
-Array.prototype.copyWithin(target, (start = 0), (end = this.length))
+Array.prototype.copyWithin(target, start = 0, end = this.length)
 ```
 
 - `target`：开始替换的位置（负值倒数）。
@@ -201,7 +202,7 @@ Array.prototype.copyWithin(target, (start = 0), (end = this.length))
 ;[NaN].findIndex(y => Object.is(NaN, y)) // 0
 ```
 
-ES2022 新增 `findLast()`/`findLastIndex()`，从数组末尾向前查找：
+ES2023 新增 `findLast()`/`findLastIndex()`，从数组末尾向前查找：
 
 ```js
 const array = [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }]
@@ -377,22 +378,24 @@ correctionNeeded.with(1, 2) // [1, 2, 3]
 correctionNeeded // [1, 1, 3]
 ```
 
-### group()，groupToMap()
+### Object.groupBy()，Map.groupBy()（ES2024）
 
-按分组函数的运行结果对数组成员分组。`group()` 返回**对象**（组名须为字符串），`groupToMap()` 返回 **Map**（组名可为任意值）：
+> 注意：早期提案中的 `Array.prototype.group()` 和 `Array.prototype.groupToMap()` 因兼容性问题**从未进入标准**（直接调用会抛出 `TypeError`）。ES2024 正式将分组能力标准化为静态方法 `Object.groupBy()` 和 `Map.groupBy()`。
+
+按分组函数的运行结果对可迭代对象（如数组）的成员分组。`Object.groupBy()` 返回**无原型的普通对象**（组名须为字符串或 Symbol），`Map.groupBy()` 返回 **Map**（组名可为任意值）：
 
 ```js
 const array = [1, 2, 3, 4, 5]
-array.group(num => (num % 2 === 0 ? 'even' : 'odd'))
-// { odd: [1, 3, 5], even: [2, 4] }
+Object.groupBy(array, num => (num % 2 === 0 ? 'even' : 'odd'))
+// [Object: null prototype] { odd: [1, 3, 5], even: [2, 4] }
 
 const odd = { odd: true }
 const even = { even: true }
-array.groupToMap(num => (num % 2 === 0 ? even : odd))
-// Map { {odd: true} => [1,3,5], {even: true} => [2,4] }
+Map.groupBy(array, num => (num % 2 === 0 ? even : odd))
+// Map(2) { { odd: true } => [1, 3, 5], { even: true } => [2, 4] }
 ```
 
-分组函数可接受 `(num, index, array)`；第二个参数可绑定 `this`。按字符串分组用 `group()`，按对象分组用 `groupToMap()`。
+分组函数接收 `(element, index)` 两个参数。按字符串/Symbol 分组用 `Object.groupBy()`，按对象等任意键分组用 `Map.groupBy()`。
 
 ## 4. 数组的空位
 
@@ -598,8 +601,8 @@ let obj = {
 }
 obj.push(1)
 obj.push(2)
-// 基于 length 属性 push，直接改了索引 2 和 3
-obj // [,,1,2]
+// 基于 length 属性 push，直接改了索引 2 和 3，obj 仍是类数组对象而非数组
+obj // { '2': 1, '3': 2, length: 4, push: [Function: push] }
 obj[2] // 1
 obj[3] // 2
 ```

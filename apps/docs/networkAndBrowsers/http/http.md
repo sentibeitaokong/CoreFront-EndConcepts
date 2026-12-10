@@ -297,7 +297,7 @@ HTTP 在语义上无连接，但每一次请求总得真实地占用一条 TCP �
 - `Accept-Language`：我要什么**语言**（`zh-CN`、`en`）。
 - `Accept-Charset`：我要什么**字符集**（现在基本都是 UTF-8，已很少使用）。
 
-服务器从中挑一个自己支持的，通过响应头 `Content-Type` / `Content-Encoding` / `Content-Language` **告诉客户端“**我给的是哪个**”**。这套应答式的协商叫**主动协商**，它有一个必须注意的副作用：**同一 URL 的响应会因人而异，缓存就被污染了**——所以响应必须带 `Vary` 头声明“**我是按哪些请求头变化的**”，例如 `Vary: Accept-Encoding`。这是缓存里一个非常隐蔽的坑（见 [前端缓存策略](/networkAndBrowsers/caching/frontendCacheStrategy)）。
+服务器从中挑一个自己支持的，通过响应头 `Content-Type` / `Content-Encoding` / `Content-Language` **告诉客户端“我给的是哪个”**。这套应答式的协商叫**主动协商**，它有一个必须注意的副作用：**同一 URL 的响应会因人而异，缓存就被污染了**——所以响应必须带 `Vary` 头声明“**我是按哪些请求头变化的**”，例如 `Vary: Accept-Encoding`。这是缓存里一个非常隐蔽的坑（见 [前端缓存策略](/networkAndBrowsers/caching/frontendCacheStrategy)）。
 
 ### 7.2 数据编码：`Content-Length` 数的是压缩后的长度
 

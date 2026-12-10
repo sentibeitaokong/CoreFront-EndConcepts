@@ -108,23 +108,23 @@ function Greeting({ name }) {
 // Fragment
 <>text</>        // type: Symbol(react.fragment)
 
-// Portal
-createPortal()   // type: Symbol(react.portal)
+// Portal（没有 type 字段，通过 $$typeof 识别）
+createPortal()   // $$typeof: Symbol(react.portal)
 ```
 
 ### 2.5 type 字段决定的实例化路线
 
 `type` 的取值是 Reconciler 在 `beginWork` 阶段决定“**如何把这个 Element 落地成 Fiber**”的唯一依据：
 
-[width(19,27,31,23)]
+[width(31,24,24,21)]
 
-| `type` 取值              | 对应的 `fiber.tag`     | 落地方式                             | `stateNode` 指向     |
-| ------------------------ | ---------------------- | ------------------------------------ | -------------------- |
-| 字符串 `'div'`           | `HostComponent` (5)    | `createInstance` 创建真实 DOM        | DOM 节点             |
-| 函数引用                 | `FunctionComponent`(0) | 直接调用函数，返回子 Element         | `null`（无实例）     |
-| Class 引用               | `ClassComponent` (1)   | `new type(props)` 创建组件实例       | React.Component 实例 |
-| `Symbol(react.fragment)` | `Fragment` (7)         | 透传 children，不生成 DOM            | `null`               |
-| `Symbol(react.portal)`   | `HostPortal` (4)       | 渲染到指定容器（如 `document.body`） | 目标容器 DOM         |
+| `type` 取值                      | 对应的 `fiber.tag`     | 落地方式                             | `stateNode` 指向     |
+| -------------------------------- | ---------------------- | ------------------------------------ | -------------------- |
+| 字符串 `'div'`                   | `HostComponent` (5)    | `createInstance` 创建真实 DOM        | DOM 节点             |
+| 函数引用                         | `FunctionComponent`(0) | 直接调用函数，返回子 Element         | `null`（无实例）     |
+| Class 引用                       | `ClassComponent` (1)   | `new type(props)` 创建组件实例       | React.Component 实例 |
+| `Symbol(react.fragment)`         | `Fragment` (7)         | 透传 children，不生成 DOM            | `null`               |
+| `$$typeof: Symbol(react.portal)` | `HostPortal` (4)       | 渲染到指定容器（如 `document.body`） | 目标容器 DOM         |
 
 关键认知：Element 只是“**指令**”，它本身不做任何事。真正决定“**字符串该怎么渲染、函数该怎么调用、Class 该怎么实例化**”的，是 Reconciler 拿到 `type` 之后的派发逻辑。这也是 Element 能保持“**极轻、极不可变**”的原因——它把所有复杂的运行时行为都推迟给了 Fiber。
 

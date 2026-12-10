@@ -262,9 +262,13 @@ window.removeEventListener('resize', handler)
 const controller = new AbortController()
 const { signal } = controller
 
-window.addEventListener('resize', () => {
-  /* ... */
-})
+window.addEventListener(
+  'resize',
+  () => {
+    /* ... */
+  },
+  { signal },
+)
 window.addEventListener(
   'scroll',
   () => {
@@ -740,7 +744,7 @@ target = null // 之后的某次 GC 会（可能）触发回调
 // 因此只能用来做兜底清理，不能用来做业务逻辑
 ```
 
-> `FinalizationRegistry` 的回调里**不要重新引用被回收的对象**（比如把 `heldValue` 存进全局缓存），否则等于把它又救回来了。
+> `FinalizationRegistry` 的回调拿不到原对象本身（只能拿到注册时传入的 `heldValue`），因此无法“救回”已回收对象；真正需要注意的是**不要把 `target` 本身（或持有 `target` 强引用的对象）作为 `heldValue` 传入 `register()`**，因为注册表会强引用 `heldValue`，这会导致原对象永远无法被回收。
 
 ### 6.3 弱引用的适用边界
 

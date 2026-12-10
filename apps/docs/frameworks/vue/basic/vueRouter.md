@@ -695,7 +695,7 @@ const UserDetails = () => import('./views/UserDetails.vue')
 const router = createRouter({
   // ...
   routes: [
-    { path: '/users/:id', component: UserDetails }
+    { path: '/users/:id', component: UserDetails },
     // 或在路由定义里直接使用它
     { path: '/users/:id', component: () => import('./views/UserDetails.vue') },
   ],
@@ -1055,11 +1055,14 @@ location /my-project {
 - **坑点**：如果你有一个回到首页的链接 `<router-link to="/">`，因为所有的路径（如 `/about`）都以 `/` 开头，它会导致首页链接永远处于 active 高亮状态。
 - **解决**：你可以通过添加 `exact` 属性（Vue Router 3）或在 CSS 中严格针对 `router-link-exact-active` 类编写样式，或者在代码中精确控制，使其仅在绝对匹配根路径时才高亮。
 
-```js
+```vue
 <RouterLink
-  activeClass="router-link-exact-active"
-  exactActiveClass="border-indigo-700"
+  to="/"
+  active-class="border-indigo-500"
+  exact-active-class="border-indigo-700"
 >
+  首页
+</RouterLink>
 ```
 
 默认的类名也可以通过传递 `linkActiveClass` 和 `linkExactActiveClass` 选项给 `createRouter()` 来全局更改：

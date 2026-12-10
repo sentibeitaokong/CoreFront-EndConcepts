@@ -167,10 +167,14 @@ function Home() {
   - **IDE 重构极度友好**：如果你用 VS Code 重命名了一个具名导出的组件，所有引用它的文件会自动更新名字。默认导出由于名字随便起，IDE 很难精准帮你自动重命名。
   - **Tree-shaking 更安全**：具名导出在静态分析死代码时效率最高。
 
-### 4.2 为什么我写了 `export default function()`，在别的地方引入时却报错 `does not contain a default export`？
+### 4.2 为什么引入组件时常报错 `does not contain a default export` 或 `does not provide an export named '...'`？
 
-- 你确实忘了写 `default` 关键字。
-- 你使用了花括号去导入一个 `default` 导出的组件。
+这两种报错都是**默认导出与具名导出的导入方式不匹配**导致的：
+
+- **报错 `does not contain a default export`**：目标文件用的是具名导出（`export function MyComponent()`，或者忘了写 `default` 关键字），导入时却没加花括号。
+  - **错误**：`import MyComponent from './MyComponent'`（不带花括号只会去寻找 `export default`）。
+  - **正确**：`import { MyComponent } from './MyComponent'`（加上花括号拿具名导出，或给导出补上 `default`）。
+- **报错 `does not provide an export named 'MyComponent'`**：目标文件用的是默认导出（`export default function MyComponent()`），导入时却加了花括号。
   - **错误**：`import { MyComponent } from './MyComponent'`（花括号只会去寻找 `export function MyComponent` 的具名导出）。
   - **正确**：`import MyComponent from './MyComponent'`（去掉花括号才是拿默认导出）。
 
@@ -185,7 +189,7 @@ export default function MyComponent() {
 // 默认导出必须用不带花括号的方式导入
 import MyComponent from './MyComponent'
 
-// 带花括号会去找同名的具名导出，自然报 does not contain a default export
+// 带花括号会去找同名的具名导出，会报 does not provide an export named 'MyComponent'
 // import { MyComponent } from './MyComponent'
 ```
 

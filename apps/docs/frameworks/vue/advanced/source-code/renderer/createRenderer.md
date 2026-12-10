@@ -304,9 +304,8 @@ const nodeOps = {
   createElement(type) {
     if (type === 'rect') {
       const rect = new PIXI.Graphics()
-      rect.fill(0xff0000)
       rect.rect(0, 0, 100, 100)
-      rect.fill()
+      rect.fill(0xff0000)
       return rect
     }
   },

@@ -1030,7 +1030,7 @@ function commitPassiveMountOnFiber(
 - `useEffect` 的语义是“**浏览器绘制之后**”，此时布局已经稳定，读取布局不会触发额外的强制同步。
 - 如果同步执行，耗时副作用会阻塞绘制，用户看到首屏的时间变长。
 - 交给 Scheduler 后，React 可以在浏览器空闲时执行；但一次 `flushPassiveEffects` 会在同一个 Scheduler 回调内同步跑完，执行中途不会让出，只能在多次回调之间让出。
-- 卸载时的 `useEffect` destroy 也要等 DOM 移除完成后再执行，避免清理函数访问已经不在文档中的节点。
+- 卸载时的 `useEffect` destroy 同样放在 Passive 阶段异步执行（此时 DOM 已在 Mutation 阶段移除并完成浏览器绘制），避免耗时清理逻辑阻塞画面更新；若清理逻辑必须在 DOM 移除前访问节点，应使用 `useLayoutEffect`。
 
 ## 7. 总结
 

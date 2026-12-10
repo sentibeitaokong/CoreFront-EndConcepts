@@ -14,7 +14,7 @@ Web Worker 的通信机制基于 **消息传递 (Message Passing)**。
 const myWorker = new Worker(aURL, options)
 ```
 
-- **`aURL`** (String): Worker 脚本文件的路径。必须遵守同源策略（除非配置了 CORS）。
+- **`aURL`** (String): Worker 脚本文件的路径。**严格遵守同源策略**，不支持跨域加载脚本，也**无法**通过服务端配置 CORS 绕过。
 - **`options`** (Object, 可选):
   - **`type`**: `"classic"` (默认) 或 `"module"`。如果 Worker 内部使用了 ES6 `import`/`export`，必须设为 `"module"`。
   - `name`: 为 Worker 指定一个名字，用于调试。

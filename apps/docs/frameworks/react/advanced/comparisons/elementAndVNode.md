@@ -112,7 +112,8 @@ Vue 通过 `h()` 函数或模板编译生成 VNode，其典型结构如下：
 | `KEYED_FRAGMENT`    | 128  | 带 key 的列表片段                        |
 | `UNKEYED_FRAGMENT`  | 256  | 不带 key 的列表片段                      |
 | `NEED_PATCH`        | 512  | 强制更新标记                             |
-| `DEV_ROOT_FRAGMENT` | 1024 | 开发环境根片段                           |
+| `DYNAMIC_SLOTS`     | 1024 | 动态插槽                                 |
+| `DEV_ROOT_FRAGMENT` | 2048 | 开发环境根片段                           |
 
 一个 `<div :class="cls" :id="id">` 的 VNode 的 `patchFlag` 可能为 2 (`CLASS`) | 8 (`PROPS`)，而 `dynamicProps` 会记录 `['class', 'id']`。
 

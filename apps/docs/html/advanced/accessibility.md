@@ -26,19 +26,11 @@ W3C 的 **WAI**（Web Accessibility Initiative）制定了核心标准 **WCAG**�
 屏幕阅读器用户通过地标快速跳转页面区域：
 
 ```html
-<header>
-  <!-- banner  -->
-  <nav>
-    <!-- navigation -->
-    <main>
-      <!-- main（每个页面仅一个） -->
-      <aside>
-        <!-- complementary -->
-        <footer><!-- contentinfo --></footer>
-      </aside>
-    </main>
-  </nav>
-</header>
+<header><!-- banner --></header>
+<nav><!-- navigation --></nav>
+<main><!-- main（每个页面仅一个） --></main>
+<aside><!-- complementary --></aside>
+<footer><!-- contentinfo --></footer>
 ```
 
 ### 2.2 标题层级
@@ -229,7 +221,7 @@ ARIA（Accessible Rich Internet Applications）通过 `role`、`aria-*` 属性�
 
 ## 7. 颜色与对比度
 
-- **文本对比度**：普通文本 ≥ 4.5:1，大号文本（≥18pt 或 24px 加粗）≥ 3:1（WCAG AA）。
+- **文本对比度**：普通文本 ≥ 4.5:1，大号文本（≥18pt / 24px 常规，或 ≥14pt / 18.66px 加粗）≥ 3:1（WCAG AA）。
 - **不要仅靠颜色传达信息**：错误状态不能只用红色，需配合图标或文字。
 
 ```css

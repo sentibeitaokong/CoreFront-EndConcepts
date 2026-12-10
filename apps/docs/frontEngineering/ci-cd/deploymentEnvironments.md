@@ -98,13 +98,13 @@ export const API_URL = window._APP_CONFIG_.API_URL
 
 :::
 
-- **预留配置文件：** 在项目的 `public/index.html` 的 `<head>` 中，引入一个外部静态配置脚本 `<script src="/config.js"></script>`。流水线打包时，这个文件只是一个空壳。
+- **预留配置文件：** 在项目的 `public/index.html` 的 `<head>` 中，引入一个外部静态配置脚本 `<script src="/env-config.js"></script>`。流水线打包时，这个文件只是一个空壳。
 
 ```html
 <script src="/env-config.js"></script>
 ```
 
-- **容器启动瞬间注入 (Entrypoint Magic)：** 当运维通过 Kubernetes (K8s) 将 Docker 镜像部署到生产环境集群时，通过容器注入环境变量。镜像内部包含一个启动脚本（bash script），在 Nginx 启动提供服务前的那 0.1 秒内，读取 K8s 传进来的真实环境变量，动态生成那个 `/config.js` 文件。
+- **容器启动瞬间注入 (Entrypoint Magic)：** 当运维通过 Kubernetes (K8s) 将 Docker 镜像部署到生产环境集群时，通过容器注入环境变量。镜像内部包含一个启动脚本（bash script），在 Nginx 启动提供服务前的那 0.1 秒内，读取 K8s 传进来的真实环境变量，动态生成那个 `/env-config.js` 文件。
 
 ```bash
 # docker-entrypoint.sh

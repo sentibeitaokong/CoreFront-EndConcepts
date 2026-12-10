@@ -25,7 +25,7 @@ const [state, formAction, isPending] = useActionState(fn, initialState, permalin
 | :--------------- | :---------------------------------------------------------------------------------------------------------------- |
 | **`state`**      | 那个执行函数 (`fn`) 上一次 **`return` 回来的最新结果**。如果函数还没执行过，它的值就是你传进去的 `initialState`。 |
 | **`formAction`** | **用来绑定在 `<form action={}>` 上的新动作函数**。当你触发表单提交时，就是通过调用它来启动整个异步流程。          |
-| **`isPending`**  | 一个布尔值。当内部的异步函数正在执行 (Promise 尚未 resovle) 时，它为 `true`。极其适合用来做 Loading 动画。        |
+| **`isPending`**  | 一个布尔值。当内部的异步函数正在执行 (Promise 尚未 resolve) 时，它为 `true`。极其适合用来做 Loading 动画。        |
 
 [width(22,78)]
 
@@ -93,14 +93,14 @@ export default function LoginForm() {
 ## 3. 高阶进阶：超越 `<form>` 的局限
 
 虽然 `useActionState` 的名字里带个 Action，而且最常和 `<form>` 连用，但**它绝对不仅限于表单提交！**
-你可以把它当成一个“**自带防抖和 Loading 状态的无敌异步函数包装器**”，应用在任何点击按钮发请求的场景。
+你可以把它当成一个“**自带 Loading 状态与顺序排队能力的异步 Action 包装器**”，配合 `startTransition` 应用在非表单的按钮交互场景。
 
 ### 3.1 绑定在普通的 `<button>` 或非表单交互上
 
-假设你有一个点赞按钮，点击后要发网络请求，你需要防抖和 Loading。
+假设你有一个点赞按钮，点击后要发网络请求，你需要管理 Loading 状态并按序处理点击。
 
 ```jsx
-import { useActionState } from 'react'
+import { useActionState, startTransition } from 'react'
 
 // 模拟极其复杂的异步点赞动作
 async function toggleLikeAction(previousState, articleId) {
@@ -125,9 +125,11 @@ function ArticleCard({ article }) {
     <div className="card">
       <h3>{article.title}</h3>
 
-      {/* 核心魔法：因为这里没有 <form>，我们通过箭头函数手动调用 executeLike，并把文章 ID 传进去 */}
-      {/* React 依然会在底层完美地接管异步状态、算出 isLiking */}
-      <button onClick={() => executeLike(article.id)} disabled={isLiking}>
+      {/* 在 <form action> 之外手动调用 action 时，必须包裹在 startTransition 中，否则 React 会报错 */}
+      <button
+        onClick={() => startTransition(() => executeLike(article.id))}
+        disabled={isLiking}
+      >
         {isLiking ? '处理中...' : likeState.liked ? '💔 取消点赞' : '❤️ 点赞'}(
         {likeState.count})
       </button>
@@ -144,12 +146,13 @@ function ArticleCard({ article }) {
 - **触发机制**：`useActionState` 是“**主动出击**”。它包裹的是一个因为 **用户进行了某种特定交互动作（如点击提交、点击点赞）** 而触发的副作用。
 - **总结**：页面加载要看的数据用 `useEffect`（或 React Query），用户点击按钮要发的数据/命令用 `useActionState`。
 
-### 4.2 为什么我连续狂点提交按钮 10 次，并没有看到发出去 10 个网络请求？是不是出 Bug 了？
+### 4.2 如果我连续点击提交按钮多次，`useActionState` 会自动防抖或取消旧请求吗？
 
-这正是 `useActionState` 最强大的杀手级底层优化：**内置防抖与竞态取消。**
+**不会！`useActionState` 并不内置防抖或竞态取消，它的机制是“按顺序排队依次执行”。**
 
-- 在以前手写 `useState` 的时代，如果你没写 `disabled={loading}`，狂点 10 次按钮就会老老实实地打出 10 个乱序的 API 请求。
-- React 19 在底层处理 Action 时，一旦发现当前这个 `loginAction` 正在执行（`isPending` 为 `true`），如果你再次触发它，React 会**非常聪明地将后续的重复提交排队或者拦截**。这就彻底从框架底层消灭了前端最头疼的按钮连点导致的“**多重订单**”、“**脏数据**”等并发安全隐患！
+- 当你连续触发多次 Action 时，React 不会丢弃或取消正在进行的请求，而是把所有调用放入队列，**等上一次 Action 执行完成并产出新的 `state` 后，再将这个新 `state` 作为 `previousState` 传给下一次 Action 依次执行**。
+- 这样做的好处是状态演进严格有序，不会出现后发先至导致的状态错乱；但每一次点击最终仍会发出对应的请求。
+- 如果你想阻止用户重复点击（例如防止重复下单），仍需要结合 `disabled={isPending}` 禁用按钮，或在业务层自行做防抖 / 幂等校验。
 
 ### 4.3 我必须要用原生的 `formData.get('email')` 来拿表单数据吗？我用受控组件（`useState` 绑在 `value` 上）不行吗？
 

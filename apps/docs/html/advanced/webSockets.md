@@ -90,9 +90,11 @@ const ws = new WebSocket(url, [protocols])
         ws.onclose = function () {
           messagesDiv.innerHTML += '<p><strong>连接已关闭。</strong></p>'
         }
-        // 6. 监听错误
-        ws.onerror = function (error) {
-          messagesDiv.innerHTML += `<p style="color: red;"><strong>错误:</strong> ${error.message}</p>`
+        // 6. 监听错误（注意：回调参数为普通 Event 对象，不含 .message 属性）
+        ws.onerror = function (event) {
+          console.error('WebSocket error:', event)
+          messagesDiv.innerHTML +=
+            '<p style="color: red;"><strong>错误:</strong> WebSocket 连接发生错误</p>'
         }
       }
       function sendMessage() {

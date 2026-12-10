@@ -416,15 +416,14 @@ document.documentElement.style.removeProperty('--primary-color')
 /* 1. 注册自定义属性为“长度”类型 */
 @property --x {
   syntax: '<length>';
-  initial-value: 0px;
+  initial-value: 100px;
   inherits: false;
 }
 
 .box {
-  width: 100px;
   height: 100px;
   background: red;
-  /* 使用变量 */
+  /* 使用变量（初始值即为 100px） */
   width: var(--x);
 }
 

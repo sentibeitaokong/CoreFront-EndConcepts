@@ -72,7 +72,7 @@ for (const n of iterable) console.log(n) // 0、1、2 各打一行
 
 ### 2.3 与迭代器相关的原生能力
 
-- **原生可迭代对象**：`Array`、`String`、`Map`、`Set`、`TypedArray`、`arguments`、Node 的 Stream 都自带 `Symbol.iterator`。
+- **原生可迭代对象**：`Array`、`String`、`Map`、`Set`、`TypedArray`、`arguments` 都自带 `Symbol.iterator`（而 Node 的 Readable Stream 实现的是异步迭代协议 `Symbol.asyncIterator`，需配合 `for await...of` 消费）。
 - **消费迭代器的语法**：`for...of`、展开 `[...it]`、解构 `const [a, b] = it`、`Array.from(it)`、`new Map(entries)`。
 - **`yield*`**：在生成器里委托另一个可迭代对象，等价于把它的元素“**拆开**”依次 `yield`。
 - **`next(value)` 传参**：调用 `gen.next(x)` 时，`x` 会成为上个 `yield` 表达式的返回值，是“**生成器做双向通信**”的关键。

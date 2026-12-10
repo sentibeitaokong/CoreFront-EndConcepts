@@ -40,7 +40,7 @@ Reflect.has(Object, 'assign') // true
 （4）`Reflect`对象的方法与`Proxy`对象的方法一一对应，只要是`Proxy`对象的方法，就能在`Reflect`对象上找到对应的方法。这让`Proxy`对象可以方便地调用对应的`Reflect`方法完成默认行为，作为修改行为的基础——不管`Proxy`怎么修改默认行为，你总可以在`Reflect`上获取默认行为。
 
 ```js
-Proxy(target, {
+new Proxy(target, {
   set: function (target, name, value, receiver) {
     var success = Reflect.set(target, name, value, receiver)
     if (success) {

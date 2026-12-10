@@ -610,6 +610,9 @@ project-root/
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    "composite": true, // 被 references 引用的项目必须开启
+    "noEmit": false, // 覆盖 tsconfig.base.json 中的 noEmit: true（composite 不能与 noEmit 同时开启）
+    "emitDeclarationOnly": true, // 仅生成声明文件与增量信息，不输出 JS 产物
     "target": "ES2020",
     "useDefineForClassFields": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"]
@@ -634,6 +637,8 @@ project-root/
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "composite": true, // 配合项目引用使用
+    "noEmit": false, // 覆盖 tsconfig.base.json 中的 noEmit: true（composite 不能与 noEmit 同时开启）
+    "emitDeclarationOnly": true, // 仅生成声明文件与增量信息，不输出 JS 产物
     "module": "ESNext",
     "moduleResolution": "bundler",
     "types": ["node"] // 注入 Node.js 的全局类型 (如 process, Buffer)

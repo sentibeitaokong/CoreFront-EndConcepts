@@ -102,7 +102,7 @@ Vue 的 `AST` 节点类型定义在 `compiler-core/src/ast.ts`，主要类型：
 | `RootNode`           | 根节点，包含 `children`                 | 整个模板         |
 | `ElementNode`        | 元素节点，含 `tag`、`props`、`children` | `<div>`          |
 | `TextNode`           | 纯文本节点                              | `hello`          |
-| `InterpolationNode`  | 插值节点                                |                  |
+| `InterpolationNode`  | 插值节点                                | `{{ msg }}`      |
 | `AttributeNode`      | 静态属性节点                            | `class="box"`    |
 | `DirectiveNode`      | 指令节点（`v-` 开头）                   | `v-if="visible"` |
 | `CommentNode`        | 注释节点                                | `<!-- 注释 -->`  |
@@ -147,7 +147,7 @@ export function transform(root: RootNode, options: TransformOptions) {
 | `transformElement`    | 将元素节点转换为 `createVNode` 调用，处理 props 和 children。          |
 | `transformExpression` | 处理插值表达式，包装为 `_toDisplayString`，并标记动态表达式。          |
 | `transformIf`         | 将 `v-if` / `v-else-if` / `v-else` 转换为三元表达式结构。              |
-| `transformFor`        | 将 `v-for` 转换为 `_l` 函数调用（渲染列表）。                          |
+| `transformFor`        | 将 `v-for` 转换为 `_renderList` 函数调用（渲染列表）。                 |
 | `transformText`       | 合并相邻的文本节点和插值节点，减少 VNode 数量。                        |
 | `transformOnce`       | 处理 `v-once` 指令，标记节点为静态。                                   |
 | `transformModel`      | 处理 `v-model` 指令，生成对应的 props 和 events（在 DOM 插件中增强）。 |
@@ -218,10 +218,10 @@ export function render(_ctx, _cache) {
         onClick:
           _cache[0] ||
           (_cache[0] = (...args) => _ctx.handler && _ctx.handler(...args)),
-        //13 标志值   通过位运算&表示TEXT, CLASS, STYLE, PROPS都可能发生变化
       },
       toDisplayString(_ctx.dynamicText),
-      13 /* TEXT, CLASS, STYLE, PROPS */,
+      // 15 标志值，通过按位或运算 | 表示 TEXT (1) | CLASS (2) | STYLE (4) | PROPS (8) 都可能发生变化
+      15 /* TEXT, CLASS, STYLE, PROPS */,
       ['onClick'],
     )
   )

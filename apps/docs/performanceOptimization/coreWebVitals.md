@@ -43,7 +43,7 @@ new PerformanceObserver(list => {
   const entry = list.getEntries().at(-1) // 取最后一次：页面可能多次刷新 LCP
   const { element, url, loadTime, renderTime } = entry
   console.log('LCP 元素', element, '资源', url)
-  console.log('资源加载耗时', renderTime - loadTime) // 越大说明图越重
+  console.log('元素渲染延迟', renderTime - loadTime) // 越大说明资源就绪后被渲染阻塞得越久
 }).observe({ type: 'largest-contentful-paint', buffered: true })
 ```
 

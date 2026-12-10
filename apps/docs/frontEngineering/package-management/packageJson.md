@@ -101,9 +101,9 @@ Node.js 面临着 CJS 与 ESM 互操作的巨大历史包袱。
   "type": "module",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts", // 须排在 import / require 之前，确保 TS 优先解析类型声明
       "import": "./dist/index.mjs", // 当使用 import myLib 时走这里
-      "require": "./dist/index.cjs", // 当使用 require('myLib') 时走这里
-      "types": "./dist/index.d.ts" // 告诉 TS 编译器类型文件在哪
+      "require": "./dist/index.cjs" // 当使用 require('myLib') 时走这里
     },
     "./button": "./dist/components/button.js" // 允许细粒度引入 import { Btn } from 'my-ui-lib/button'
   }
@@ -302,9 +302,16 @@ pnpm dev --port 3000
   "lodash": "^4.17.21"
 }
 
-// yarn / pnpm 写法
+// yarn 写法
 "resolutions": {
   "lodash": "^4.17.21"
+}
+
+// pnpm 写法
+"pnpm": {
+  "overrides": {
+    "lodash": "^4.17.21"
+  }
 }
 
 ```

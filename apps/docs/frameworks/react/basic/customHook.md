@@ -124,7 +124,7 @@ function UserProfile({ userId }) {
 
 ## 3. 架构级实战：如何优雅地暴露 API
 
-在 Hook 内部 `return` 出去的所有函数，必须用 `useCallback` 严密包裹！\*\*
+**在 Hook 内部 `return` 出去的所有函数，通常建议用 `useCallback` 严密包裹！**
 
 ```jsx
 import { useState, useCallback } from 'react'

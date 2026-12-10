@@ -440,7 +440,7 @@ export function scheduleCallback(
       timeout = USER_BLOCKING_PRIORITY_TIMEOUT // 250
       break
     case IdlePriority:
-      timeout = IDLE_PRIORITY_TIMEOUT // 最大 32 位整数
+      timeout = IDLE_PRIORITY_TIMEOUT // 最大 31 位有符号整数（2^30 - 1）
       break
     case LowPriority:
       timeout = LOW_PRIORITY_TIMEOUT // 10000
@@ -1010,7 +1010,10 @@ function cancelHostTimeout() {
 }
 
 /** 启动延迟倒计时，到期后执行 callback（传入当前时间） */
-function requestHostTimeout(callback: Callback, ms: number) {
+function requestHostTimeout(
+  callback: (currentTime: number) => void,
+  ms: number,
+) {
   taskTimeoutID = setTimeout(() => {
     callback(getCurrentTime())
   }, ms)

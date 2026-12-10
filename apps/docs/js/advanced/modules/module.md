@@ -592,7 +592,7 @@ export const users = ['root', 'admin', 'staff', 'ceo', 'chief', 'moderator']
 ```js
 // constants/index.js
 export { db } from './db'
-export { users } from './users'
+export { users } from './user'
 ```
 
 使用的时候，直接加载`index.js`就可以了。
@@ -821,11 +821,11 @@ main()
 
 ## 4. `import.meta`
 
-开发者使用一个模块时，有时需要知道模板本身的一些信息（比如模块的路径）。[ES2020](https://github.com/tc39/proposal-import-meta) 为 `import` 命令添加了一个元属性`import.meta`，返回当前模块的元信息。
+开发者使用一个模块时，有时需要知道模块本身的一些信息（比如模块的路径）。[ES2020](https://github.com/tc39/proposal-import-meta) 为 `import` 命令添加了一个元属性`import.meta`，返回当前模块的元信息。
 
 `import.meta`只能在模块内部使用，如果在模块外部使用会报错。
 
-这个属性返回一个对象，该对象的各种属性就是当前运行的脚本的元信息。具体包含哪些属性，标准没有规定，由各个运行环境自行决定。一般来说，`import.meta`至少会有下面两个属性。
+这个属性返回一个对象，该对象的各种属性就是当前运行的脚本的元信息。具体包含哪些属性，标准没有规定，由各个运行环境自行决定。常见属性如下。
 
 ### **4.1 `import.meta.url`**
 
@@ -837,18 +837,9 @@ new URL('data.txt', import.meta.url)
 
 注意，`Node.js` 环境中，`import.meta.url`返回的总是本地路径，即`file:URL`协议的字符串，比如`file:///home/user/foo.js`。
 
-### **4.2 `import.meta.scriptElement`**
+### **4.2 `import.meta.scriptElement`（未标准化）**
 
-`import.meta.scriptElement`是浏览器特有的元属性，返回加载模块的那个`script标签`元素，相当于`document.currentScript`属性。
-
-```js
-// HTML 代码为
-// <script type="module" src="my-module.js" data-foo="abc"></script>
-
-// my-module.js 内部执行下面的代码
-import.meta.scriptElement.dataset.foo
-// "abc"
-```
+早期的 HTML 提案曾设想过 `import.meta.scriptElement`，用于返回加载当前模块的 `<script>` 元素（类似 `document.currentScript`）。但该属性**从未进入正式标准，且没有任何主流浏览器实现**，直接访问会得到 `undefined`。如果需要在模块中获取路径或解析相对资源，应使用标准的 `import.meta.url`（或现代浏览器 / Node.js 支持的 `import.meta.resolve()`）。
 
 ### **4.3 其他**
 

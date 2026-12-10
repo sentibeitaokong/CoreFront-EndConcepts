@@ -83,8 +83,7 @@ function process(
     // 首次挂载阶段 (Mount)
     const {
       mc: mountChildren, // 挂载子节点
-      insert, // 插入节点
-      o: { createComment, createText, querySelector }, // 宿主节点操作
+      o: { insert, createComment, createText, querySelector }, // 宿主节点操作
     } = internals
     // Teleport 的子节点始终是数组
     const { children } = n2

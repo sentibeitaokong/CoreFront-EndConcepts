@@ -657,7 +657,7 @@ const createFiber = function (
 
 :::
 
-注意 Fragment 直接复用 `pendingProps.children` 作为 `pendingProps`，因此 `beginWork` 对 `Fragment` 的处理就是取出 `props.children` 继续向下协调。
+注意 Fragment 的 `pendingProps` 本身就是子元素（`children`），因此 `beginWork` 对 `Fragment` 的处理就是直接读取 `workInProgress.pendingProps` 继续向下协调。
 
 ### 6.2 Provider 与 Consumer
 

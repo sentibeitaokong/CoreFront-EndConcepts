@@ -573,8 +573,8 @@ catalog:
 | ----------------------------- | ---------------------------------------- |
 | `--filter @my-monorepo/web`   | 只对指定包执行                           |
 | `--filter "./packages/*"`     | 按目录 glob 筛选                         |
-| `--filter ...@my-monorepo/ui` | 该包**及其所有上游依赖**（前置 `...`）   |
-| `--filter @my-monorepo/ui...` | 该包**及其所有下游依赖者**（后置 `...`） |
+| `--filter ...@my-monorepo/ui` | 该包**及其所有下游依赖者**（前置 `...`） |
+| `--filter @my-monorepo/ui...` | 该包**及其所有上游依赖**（后置 `...`）   |
 | `--filter "[origin/main]"`    | 只筛选相对 `origin/main` 发生改动的包    |
 | `--filter "!./apps/docs"`     | 排除某个包                               |
 
@@ -611,7 +611,7 @@ catalog:
 
 ### 6.6 如何只构建 / 测试受影响的包，而不是全仓？
 
-用 `--filter` 的变更范围语法，例如 `pnpm turbo run build --filter="...[origin/main]"`(该包及其上游)或 `pnpm --filter "[origin/main]" test`；CI中要先把`origin/main`拉全，否则 diff 范围计算会失准。
+用 `--filter` 的变更范围语法，例如 `pnpm turbo run build --filter="...[origin/main]"`（变更包及其下游依赖者）或 `pnpm --filter "[origin/main]" test`；CI中要先把`origin/main`拉全，否则 diff 范围计算会失准。
 
 ### 6.7 根包或内部包被误发布到 npm？
 

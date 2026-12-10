@@ -425,7 +425,7 @@ console.log(arr.unique()) //[1,23,4,[1,2]]
 ```js
 Array.prototype.at = function (index) {
   //inex-=0转换数字 index === index ? index : 0判断传入参数是否是NaN
-  //运算符优先级?:大于&&
+  //运算符优先级 && 大于 ?:
   index = index
     ? typeof index === 'number'
       ? index
@@ -1722,15 +1722,12 @@ Array.prototype.lastIndexOf = function (
         ? fromIndex
         : 0
     : 0
-  let index =
-    fromIndex < 0
-      ? fromIndex + this.length > 0
-        ? fromIndex + this.length
-        : 0
-      : fromIndex > this.length
-        ? this.length
-        : fromIndex
   if (len === 0) {
+    return -1
+  }
+  let index =
+    fromIndex < 0 ? fromIndex + len : fromIndex >= len ? len - 1 : fromIndex
+  if (index < 0) {
     return -1
   }
   for (let i = index; i >= 0; i--) {
@@ -1807,13 +1804,13 @@ Array.prototype.map = function (fn, thisArg) {
   }
   const O = Object(this)
   const len = O.length >>> 0
-  let arr = []
+  let arr = new Array(len)
   for (let i = 0; i < len; i++) {
     if (i in O) {
       if (typeof thisArg === 'undefined') {
-        arr.push(fn(this[i], i, this))
+        arr[i] = fn(O[i], i, O)
       } else {
-        arr.push(fn.call(thisArg, this[i], i, this))
+        arr[i] = fn.call(thisArg, O[i], i, O)
       }
     }
   }
@@ -2662,18 +2659,18 @@ for (const entry of Array.prototype.values.call(arrayLike)) {
  * 划分函数  快排算法
  */
 function partition(arr, low, high, cb) {
-  var poivt = arr[low]
+  var pivot = arr[low]
   while (low < high) {
-    while (low < high && cb(arr[high], poivt) >= 0) {
+    while (low < high && cb(arr[high], pivot) >= 0) {
       high--
     }
     arr[low] = arr[high]
-    while (low < high && cb(arr[low], poivt) <= 0) {
+    while (low < high && cb(arr[low], pivot) <= 0) {
       low++
     }
     arr[high] = arr[low]
   }
-  arr[low] = poivt
+  arr[low] = pivot
   return low
 }
 
@@ -2816,6 +2813,10 @@ console.log(Array.prototype.sort.call(arrayLike))
 ```js
 Array.prototype.splice = function (start, deleteCount) {
   var arr = []
+  // 未传递任何参数时，不删除任何元素，直接返回空数组
+  if (arguments.length === 0) {
+    return arr
+  }
   /**
    * 如果超出了数组的长度，则从数组末尾开始添加内容；
    * 如果是负值，则表示从数组末位开始的第几位（从-1计数）；
@@ -2838,14 +2839,14 @@ Array.prototype.splice = function (start, deleteCount) {
    * 如果 deleteCount 是 0 或者负数，则不移除元素。这种情况下，至少应添加一个新元素。
    */
   deleteCount =
-    typeof deleteCount === 'number'
-      ? deleteCount < 0
-        ? 0
-        : deleteCount > this.length - start
-          ? this.length - start
-          : deleteCount
-      : deleteCount === undefined
-        ? this.length - start
+    arguments.length === 1
+      ? this.length - start
+      : typeof deleteCount === 'number'
+        ? deleteCount < 0 || Number.isNaN(deleteCount)
+          ? 0
+          : deleteCount > this.length - start
+            ? this.length - start
+            : deleteCount
         : 0
   //取出除去前两个参数之后的剩余参数
   var args =

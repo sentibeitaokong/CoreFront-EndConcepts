@@ -962,7 +962,7 @@ export function getCurrentEventPriority() {
 }
 ```
 
-```ts [react-reconciler/src/ReactFiberWorkLoopjs]
+```ts [react-reconciler/src/ReactFiberWorkLoop.js]
 function requestUpdateLane(fiber) {
   // 省略 legacy、render 阶段更新与 transition 分支。
 

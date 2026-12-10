@@ -331,7 +331,7 @@ var sum = function (num1, num2) {
 }
 ```
 
-- 直接返回对象必须在对象外加括号 `({ ... })`，否则大括号被当作代码块。
+- 函数体多于一条语句时，必须用大括号括起来并显式使用 `return`：
 
 ```javascript
 var sum = (num1, num2) => {
@@ -339,7 +339,7 @@ var sum = (num1, num2) => {
 }
 ```
 
-- 与解构、rest 参数可结合：`const full = ({ first, last }) => first + ' ' + last`。
+- 直接返回对象必须在对象外加括号 `({ ... })`，否则大括号被当作代码块：
 
 ```javascript
 // 报错
@@ -349,12 +349,14 @@ let getTempItem = id => { id: id, name: "Temp" };
 let getTempItem = id => ({ id: id, name: "Temp" });
 ```
 
-- 常用于简化回调：`[1, 2, 3].map(x => x * x)`。
+- 与解构、rest 参数可结合：`const full = ({ first, last }) => first + ' ' + last`：
 
 ```js
 const numbers = (...nums) => nums
 numbers(1, 2, 3, 4, 5) // [1,2,3,4,5]
 ```
+
+- 常用于简化回调：`[1, 2, 3].map(x => x * x)`。
 
 #### 2.1.2 使用注意点
 
@@ -832,17 +834,17 @@ sum(1, 100000) // 100001
 
 [width(24,36,40)]
 
-| 特性                | 普通函数 (Function)            | 箭头函数 (Arrow Function)           |
-| ------------------- | ------------------------------ | ----------------------------------- |
-| this 绑定           | 动态，取决于调用方式           | 词法，取决于定义时的外部作用域      |
-| arguments 对象      | 有，是一个类数组对象           | 无，但可通过 Rest 参数 ...args 替代 |
-| prototype 属性      | 有                             | 无                                  |
-| 作为构造函数        | 可以 (new 调用)                | 不可以 (TypeError )                 |
-| 隐式 return         | 无，必须显式 return (除非单行) | 有，单行表达式时隐式 return         |
-| 函数提升 (Hoisting) | 函数声明有，函数表达式无       | 无                                  |
-| Generator 函数      | 可以 (function\*)              | 不可以                              |
-| super属性           | 有                             | 无                                  |
-| 语法                | 相对冗长                       | 简洁                                |
+| 特性                | 普通函数 (Function)      | 箭头函数 (Arrow Function)           |
+| ------------------- | ------------------------ | ----------------------------------- |
+| this 绑定           | 动态，取决于调用方式     | 词法，取决于定义时的外部作用域      |
+| arguments 对象      | 有，是一个类数组对象     | 无，但可通过 Rest 参数 ...args 替代 |
+| prototype 属性      | 有                       | 无                                  |
+| 作为构造函数        | 可以 (new 调用)          | 不可以 (TypeError )                 |
+| 隐式 return         | 无，必须显式 return      | 有，单行表达式时隐式 return         |
+| 函数提升 (Hoisting) | 函数声明有，函数表达式无 | 无                                  |
+| Generator 函数      | 可以 (function\*)        | 不可以                              |
+| super属性           | 有                       | 无                                  |
+| 语法                | 相对冗长                 | 简洁                                |
 
 ## **5. 常见问题与陷阱 (FAQ)**
 

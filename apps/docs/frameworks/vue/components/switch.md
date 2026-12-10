@@ -46,7 +46,7 @@ description: Switch 组件的文档
 | --------------------- | -------------------------------------------------------------------------- | ------------------------------------------ | ------ |
 | model-value / v-model | 绑定值，必须等于 `active-value` 或 `inactive-value`，默认为 `Boolean` 类型 | `enum` - `'boolean'\| 'string'\| 'number'` | false  |
 | size                  | switch 的大小                                                              | `enum` - `'large'\| 'small'`               | —      |
-| disabled              | 按钮是否为禁用状态                                                         | `boolean`                                  | false  |
+| disabled              | 是否禁用 switch                                                            | `boolean`                                  | false  |
 | active-text           | switch 打开时的文字描述                                                    | `string`                                   | ''     |
 | inactive-text         | switch 的状态为 `off` 时的文字描述                                         | `string`                                   | ''     |
 | active-value          | switch 状态为 `on` 时的值                                                  | `enum` - `'boolean'\| 'string'\| 'number'` | true   |

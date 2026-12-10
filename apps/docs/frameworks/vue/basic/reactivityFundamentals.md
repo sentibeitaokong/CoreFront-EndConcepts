@@ -290,8 +290,8 @@ const { count, name } = toRefs(state)
 
 ### 4.4 什么时候模板里解包 `ref` 会失效？
 
-- Vue 模板的自动解包机制**仅适用于顶层属性**。
-- **失败场景**：如果你把一个 `ref` 放进了一个普通的 JS 对象里，在模板中直接渲染它是不会解包的。
+- Vue 模板的自动解包机制**仅适用于顶层属性**（以及作为文本插值**最终计算值**的嵌套 `ref`）。
+- **失败场景**：如果你把一个 `ref` 放进了一个普通的 JS 对象里，并在模板表达式中参与运算（而非作为最终计算值直接渲染），它是不会自动解包的。
 
 ```vue
 <script setup>
@@ -300,11 +300,14 @@ const count = ref(0)
 const wrapper = { countRef: count }
 </script>
 <template>
-  <!-- 错误：页面会显示 [object Object] -->
+  <!-- 作为最终计算值时，Vue 3 会自动解包，正常显示 0 -->
   {{ wrapper.countRef }}
 
-  <!-- 必须手动加 .value 或者修改业务逻辑 -->
-  {{ wrapper.countRef.value }}
+  <!-- 错误：参与表达式运算时不会自动解包，会显示 [object Object]1 -->
+  {{ wrapper.countRef + 1 }}
+
+  <!-- 正确：手动加 .value，或者在 script 中解构为顶层属性 const { countRef } = wrapper -->
+  {{ wrapper.countRef.value + 1 }}
 </template>
 ```
 

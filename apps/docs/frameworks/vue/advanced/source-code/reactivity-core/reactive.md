@@ -37,7 +37,7 @@ export const reactiveMap = new WeakMap<object, any>()
 
 //为复杂数据类型，创建响应性对象  mutableHandlers：拦截普通对象和数组的 Handler
 export function reactive(target: object) {
-  return createReactiveObject(target, mutableHandlers, reactiveMap)
+  return createReactiveObject(target, false, mutableHandlers, reactiveMap)
 }
 ```
 
@@ -62,6 +62,7 @@ export enum ReactiveFlags {
 //创建响应性对象
 function createReactiveObject(
   target: object,
+  isReadonly: boolean,
   baseHandlers: ProxyHandler<any>,
   proxyMap: WeakMap<object, any>,
 ) {

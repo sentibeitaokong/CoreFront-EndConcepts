@@ -62,7 +62,7 @@ function foo() {
 “**影响范围**”有两个边界：
 
 - 它只影响**同一个 `<script>` 标签**（或同一模块/文件）内的代码，不影响其他 `<script>`，也不影响 `onclick="..."` 内联处理器（它们永远是非严格边界）。
-- 反过来，它会**连累同一边界里的所有代码**，包括 `require` 进来的旧库：旧库若依赖隐式全局变量会立刻抛 `ReferenceError`，报错位置却在第三方代码里。
+- 反过来，如果通过早期拼接合并脚本把多个文件合进**同一个 `<script>` 作用域**，文件顶部的 `'use strict'` 会连累后面拼进来的旧库，导致依赖隐式全局变量的第三方代码抛 `ReferenceError`。（注意：CommonJS 模块各自被独立函数包装，当前文件的 `'use strict'` 不会影响 `require` 进来的其他模块。）
 
 ```html
 <!-- 每个 <script> 是独立的边界，互不影响 -->
@@ -251,7 +251,7 @@ Object.defineProperty(obj, 'prop', { value: 1, writable: false })
 // obj.prop = 2; // TypeError
 ```
 
-“**只读**”的来源有好几种，严格模式下一律抛 `TypeError`：常量 (`const`)、不可配置 / 不可写属性、只有 `getter` 没有 `setter` 的访问器属性、`Object.freeze()` / `Object.seal()` 之后的属性，以及原始值包装对象的属性（如字符串的 `length`）。
+“**只读**”的来源有好几种，严格模式下一律抛 `TypeError`：常量 (`const`)、不可写属性（`writable: false`）、只有 `getter` 没有 `setter` 的访问器属性、`Object.freeze()` 冻结后的属性，以及原始值包装对象的属性（如字符串的 `length`）。（注意：`Object.seal()` 只是禁止增删属性，不会让已有可写属性变为只读。）
 
 ```js
 'use strict'
@@ -563,9 +563,8 @@ console.log(legacySum(1, 2, 3)) // 6：老代码的写法仍然可用
 - **间接 `eval`**（`(0, eval)(code)`、`const e = eval; e(code)`）：**永远在全局作用域执行**，严格与否只看代码自身开头有没有指令，与调用者是否严格无关。
 
 ```js
-'use strict'
-
 function strictScope() {
+  'use strict'
   // 严格模式下 eval 有自己独立的变量环境，var 不会泄漏到外层
   eval('var leaked = 1;')
   // console.log(leaked) // ReferenceError: leaked is not defined

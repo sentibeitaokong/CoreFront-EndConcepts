@@ -455,7 +455,7 @@ export function getTransitionInfo(
   }
 }
 
-// 辅助函数：将 '0.5s', '500ms' 转换为真实的毫秒数并求出最大总时间
+// 辅助函数：将 getComputedStyle 返回的秒级字符串（如 '0.5s'）转换为毫秒数并求出最大总时间
 function getTimeout(delays: string[], durations: string[]): number {
   while (delays.length < durations.length) {
     delays = delays.concat(delays)
@@ -489,7 +489,13 @@ export const queuePostRenderEffect = __FEATURE_SUSPENSE__
   ? queueEffectWithSuspense
   : queuePostFlushCb
 
-const mountElement = (vnode, container, anchor, parentComponent) => {
+const mountElement = (
+  vnode,
+  container,
+  anchor,
+  parentComponent,
+  parentSuspense,
+) => {
   // ... 创建真实的 DOM 元素 el ...
 
   // 读取 VNode 上的 transition 属性
@@ -506,7 +512,7 @@ const mountElement = (vnode, container, anchor, parentComponent) => {
   if (transition) {
     queuePostRenderEffect(() => {
       transition.enter(el)
-    }, parentComponent)
+    }, parentSuspense)
   }
 }
 ```

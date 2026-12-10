@@ -101,8 +101,8 @@ HTML 标签有上百个，但实际开发中 90% 的场景只用到其中约 20-
 
 ### 8.2 `src` 和 `href` 有什么区别？
 
-- **`src` (Source)**: **引入资源**。浏览器会下载并**替换**当前标签的内容（如 `img`, `script`, `video`）。解析到 src 时会暂停其他渲染，直到下载完成。
-- **`href` (Hypertext Reference)**: **建立链接**。浏览器会建立当前文档与目标资源的联系（如 `link` CSS, `a` 标签）。不会阻塞页面渲染。
+- **`src` (Source)**: **引入资源**。浏览器会下载并嵌入或执行对应资源（如 `<img>`、`<video>`、`<script>`）。其中 `<img>`、`<video>` 为异步加载，**不会阻塞页面渲染**；只有未加 `async` / `defer` 的 `<script src>` 会阻塞 HTML 解析。
+- **`href` (Hypertext Reference)**: **建立链接**。浏览器会建立当前文档与目标资源的联系（如 `<link>`、`<a>`）。注意：`<link rel="stylesheet" href>` 虽然不阻塞 HTML 解析，但**会阻塞页面渲染**（等待 CSSOM 构建完成）。
 
 ### 8.3 为什么我的图片下面有一条莫名其妙的空白缝隙？
 

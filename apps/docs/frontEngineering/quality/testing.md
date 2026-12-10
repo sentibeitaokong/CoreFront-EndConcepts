@@ -67,8 +67,8 @@ describe('calculateTotal', () => {
     const price = 100
     const taxRate = 0.1
 
-    // 断言 (Assertion)
-    expect(calculateTotal(price, taxRate)).toBe(110)
+    // 断言 (Assertion)：100 * (1 + 0.1) 在 IEEE 754 浮点数下为 110.00000000000001，须用 toBeCloseTo
+    expect(calculateTotal(price, taxRate)).toBeCloseTo(110)
   })
 })
 

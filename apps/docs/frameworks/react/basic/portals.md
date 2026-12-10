@@ -196,7 +196,7 @@ function SafeModal({ children }) {
 
 **绝对不会覆盖，而是会优雅地追加 (Append)。**
 
-- React 内部的 `createPortal` 处理逻辑极其成熟。它允许无数个 `<Teleport>` 实例瞄准同一个目标容器。
+- React 内部的 `createPortal` 处理逻辑极其成熟。它允许多个 `createPortal` 实例瞄准同一个目标容器。
 - 它们的真实物理 DOM 会按照组件挂载时间的先后顺序，依次被追加 (append) 到目标容器的内部。这就是为什么你可以放心地在各个业务页面里随时呼出全局 Toast 提示，它们会自动在你的 `#toast-container` 里按照先后顺序整齐地排成一长列。
 
 ```jsx

@@ -190,10 +190,9 @@ function StatusPanel({ isLoggedIn, isAdmin, status }) {
 
 ### 3.4 我如果 `return undefined` 会发生什么？
 
-**会引发灾难性的崩溃报错！**
-
-- 如果你不想渲染任何东西，**唯一合法的姿势是 `return null;`**。
-- 在 React 中，一个组件函数如果执行到最后，因为忘记写 `return` 而隐式返回了 `undefined`，或者你显式 `return undefined;`。React 引擎会认为这是一个不可原谅的代码错误，并直接抛出极其严厉的红屏报错：`Nothing was returned from render. This usually means a return statement is missing. Or, to render nothing, return null.`
+- **React 18 及以后**：**不再报错**，与 `return null` 等价（什么都不渲染）。
+- **React 17 及以前**：如果组件因为忘记写 `return` 而隐式返回 `undefined`，或显式写了 `return undefined;`，React 会直接抛出红屏报错：`Nothing was returned from render. This usually means a return statement is missing. Or, to render nothing, return null.`。
+- **最佳实践**：即便在 React 18+ 中，若有意不渲染任何内容，依然推荐显式写 `return null`，语义更清晰，也能避免把“漏写 `return`”误当成预期行为。
 
 ```jsx
 function Demo({ visible }) {

@@ -179,7 +179,7 @@ function Profile() {
 </ErrorBoundary>
 ```
 
-**Error Boundary 捕获同步渲染错误，Suspense 捕获异步加载错误**，两者常成对出现。
+**Suspense 捕获挂起状态（pending Promise）以展示 loading，Error Boundary 捕获渲染错误以及 Suspense 数据源抛出的异步加载错误**，两者常成对出现。
 
 ## 6. 错误边界的放置策略
 

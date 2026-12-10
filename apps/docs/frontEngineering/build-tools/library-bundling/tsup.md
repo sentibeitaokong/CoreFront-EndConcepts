@@ -50,7 +50,7 @@ export default defineConfig({
   // 2. 输出格式 (cjs, esm, iife)
   format: ['cjs', 'esm'],
 
-  // 3. 自动生成 .d.ts 类型文件 (基于 API Extractor)
+  // 3. 自动生成 .d.ts 类型文件 (底层基于 rollup-plugin-dts)
   dts: true,
 
   // 4. 代码压缩

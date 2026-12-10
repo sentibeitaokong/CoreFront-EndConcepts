@@ -608,15 +608,15 @@ function completeUnitOfWork(unitOfWork) {
 
 [width(31,8,61)]
 
-| 常量                     | 值  | 含义                            |
-| ------------------------ | --- | ------------------------------- |
-| `RootInProgress`         | 0   | 尚未完成，需要继续工作          |
-| `RootFatalErrored`       | 1   | 致命错误，没有错误边界可以捕获  |
-| `RootErrored`            | 2   | 渲染出错，已尝试同步重试        |
-| `RootSuspended`          | 3   | 挂起，但有可接受的 loading 状态 |
-| `RootSuspendedWithDelay` | 4   | 挂起，并延迟提交 fallback       |
-| `RootCompleted`          | 5   | 完成，可以提交                  |
-| `RootDidNotComplete`     | 6   | 未完成整棵树，不能提交          |
+| 常量                     | 值  | 含义                                          |
+| ------------------------ | --- | --------------------------------------------- |
+| `RootInProgress`         | 0   | 尚未完成，需要继续工作                        |
+| `RootFatalErrored`       | 1   | 致命错误（错误发生在根自身，无 Fiber 可回退） |
+| `RootErrored`            | 2   | 渲染出错，已尝试同步重试                      |
+| `RootSuspended`          | 3   | 挂起，但有可接受的 loading 状态               |
+| `RootSuspendedWithDelay` | 4   | 挂起，并延迟提交 fallback                     |
+| `RootCompleted`          | 5   | 完成，可以提交                                |
+| `RootDidNotComplete`     | 6   | 未完成整棵树，不能提交                        |
 
 ### 3.9 完整流程图
 
@@ -689,7 +689,7 @@ function commitRoot(root, recoverableErrors, transitions) {
 :::code-group
 
 ```ts [react-reconciler/src/ReactFiberWorkLoop.old.js]
-// Commit 主流程：冲刷 Passive Effect，依次执行三个同步子阶段，最后切换 current。
+// Commit 主流程：冲刷 Passive Effect，按 BeforeMutation → Mutation → 切换 current → Layout 顺序执行。
 function commitRootImpl(
   root,
   recoverableErrors,
@@ -816,12 +816,12 @@ BeforeMutation、Mutation、Layout 在`commitRootImpl`中同步、按序执行�
 
 ## 5. 总结
 
-[width(13,87)]
+[width(9,91)]
 
-| 维度     | React 18.3.1 的实现                                                                                                        |
-| -------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 更新入口 | `scheduleUpdateOnFiber` 标记根 Lane，`ensureRootIsScheduled` 用 `lane` + `eventTime` 选出本轮工作并映射成 Scheduler 优先级 |
-| Render   | `beginWork` “**递**”、`completeWork` “**归**”，从 HostRoot 创建 WIP，依靠 `childLanes` 决定这次处理哪些子树                |
-| 并发     | `workLoopConcurrent` + `shouldYield()` 中断，靠全局 `workInProgress` 从断点恢复                                            |
-| Commit   | 严格按 BeforeMutation → Mutation → 切换 `current` → Layout 执行，Passive Effect 通过 `scheduleCallback` 推迟到绘制之后     |
-| 错误处理 | `handleError` 交给错误边界；失败节点带 `Incomplete` 回溯，没有边界时整棵树标记为 `RootFatalErrored`                        |
+| 维度     | React 18.3.1 的实现                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 更新入口 | `scheduleUpdateOnFiber` 标记根 Lane，`ensureRootIsScheduled` 用 `lane` + `eventTime` 选出本轮工作并映射成 Scheduler 优先级                                          |
+| Render   | `beginWork` “**递**”、`completeWork` “**归**”，从 HostRoot 创建 WIP，依靠 `childLanes` 决定这次处理哪些子树                                                         |
+| 并发     | `workLoopConcurrent` + `shouldYield()` 中断，靠全局 `workInProgress` 从断点恢复                                                                                     |
+| Commit   | 严格按 BeforeMutation → Mutation → 切换 `current` → Layout 执行，Passive Effect 通过 `scheduleCallback` 推迟到绘制之后                                              |
+| 错误处理 | `handleError` 交给错误边界；失败节点带 `Incomplete` 回溯，没有边界时回退到 `HostRoot` 捕获并标记为 `RootErrored`（仅根自身出错无处回退时才标记 `RootFatalErrored`） |

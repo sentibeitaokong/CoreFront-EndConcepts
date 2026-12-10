@@ -316,9 +316,9 @@ const unmount = (vnode, parentComponent, parentSuspense, doRemove) => {
     // 移交控制权：不销毁，调用 KeepAlive 注入的 deactivate 隐藏它
     ;(parentComponent!.ctx as KeepAliveContext).deactivate(vnode)
     return
-  } else {
-    // 正常走组件树卸载逻辑...
-    unmount(vnode)
+  } else if (shapeFlag & ShapeFlags.COMPONENT) {
+    // 正常走组件卸载逻辑，避免递归调用 unmount 自身
+    unmountComponent(vnode.component!, parentSuspense, doRemove)
   }
 }
 

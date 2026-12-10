@@ -595,7 +595,7 @@ Promise.resolve(2).then(
 // resolve 的值是 2
 Promise.resolve(2).finally(() => {})
 
-// reject 的值是 undefined
+// fulfilled 的值是 undefined（onRejected 捕获了拒绝并正常返回 undefined）
 Promise.reject(3).then(
   () => {},
   () => {},
@@ -1240,7 +1240,7 @@ myPromise
 - 在 **`Promise`** 中，返回任意一个非 **`promise`** 的值都会被包裹成 **`promise`** 对象，例如 **`return 2`** 会被包装为 **`return Promise.resolve(2)`**。
 - **`Promise`** 的 **`.then`** 或者 **`.catch`** 可以被调用多次。但只要 **`Promise`** 内部的状态一经改变并有了一个值，那么后续每次调用 **`.then`** 或者 **`.catch`** 的时候都会直接**拿到**该值。
 - **`.then`** 或者 **`.catch`** 中 **`return`** 一个 **`error`** 对象并不会抛出错误，所以不会被**后续的 `.catch`** 捕获。
-- **`.then`** 或 **`.catch`** 返回的值不能是 **`promise`本身**，否则会造成**死循环**。
+- **`.then`** 或 **`.catch`** 返回的值不能是 **该调用返回的 `Promise` 本身**，否则会导致新的 `Promise` 直接以 **`TypeError`** 被 **`reject`**（避免循环引用）。
 - **`.then`** 或者 **`.catch`** 的参数**期望是函数**，传入**非函数**则会发生**值穿透**。
 - **`.then`** 方法是能接收**两个参数**的，第一个是处理成功的函数，第二个是处理失败的函数。**在某些时候**你可以认为 **`catch`** 是 **`.then`** 第二个参数的简便写法。
 - **`.finally`** 方法也是返回一个 **`Promise`**，它**在 `Promise` 结束**的时候，无论结果为 **`resolved`** 还是 **`rejected`**，都会执行里面的回调函数，且它的回调函数是**没有参数**的。
@@ -1267,7 +1267,7 @@ myPromise
   - **AbortController (现代标准)**：`fetch` API 原生支持。创建一个 `AbortController`，把它的 `signal` 传给 `fetch`，需要时调用 `controller.abort()`。
   - **“竞速”模式**：把自己的 `Promise` 和一个可以被 `reject` 的“**取消 `Promise`**”一起放入 `Promise.race()`。
 
-### 5.4 `.then(null, onRejected)` 和 `.catch(onRejected)` 有什么区别？
+### 5.4 `.then(onFulfilled, onRejected)` 和 `.then(onFulfilled).catch(onRejected)` 有什么区别？
 
 - `p.then(onFulfilled, onRejected)`：只能捕获 `p` 本身的 `rejected` 状态。
 - `p.then(onFulfilled).catch(onRejected)`：**既能捕获 `p` 的 `rejected` 状态，也能捕获 `onFulfilled` 回调中抛出的错误**。因此把 `.catch` 放在链的末尾更健壮、更推荐。

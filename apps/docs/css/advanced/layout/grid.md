@@ -388,7 +388,7 @@ place-items: <align-items> <justify-items>;
   ![Logo](/img/gridContainerCenter.png)
 
 - `space-around` - 每个项目两侧的间隔相等。
-  a
+
   ![Logo](/img/gridContainerSpaceAround.png)
 
 - `space-between` - 项目与项目的间隔相等，项目与容器边框之间没有间隔。
@@ -544,8 +544,8 @@ img {
 
 **一句话**：列数不够时，`auto-fill` 用**空轨道**占满剩余空间，`auto-fit` 让**已有项目**拉伸填满剩余空间。
 
-- `repeat(auto-fill, 100px)`：能塞几列算几列，塞不满就留空格子。
-- `repeat(auto-fit, 100px)`：能塞几列算几列，塞不满就让已有项目一起放大占满整行。
+- `repeat(auto-fill, minmax(100px, 1fr))`：能塞几列算几列，塞不满时保留空轨道占位。
+- `repeat(auto-fit, minmax(100px, 1fr))`：能塞几列算几列，塞不满时折叠空轨道，让已有项目在弹性轨道（`1fr`）下拉伸填满整行。（注意：若轨道为固定宽度如 `100px`，空轨道折叠后已有项目也不会放大占满整行。）
 
 **场景**：卡片数量固定、希望铺满时用 `auto-fit`；需要保持格子大小、留出空白时用 `auto-fill`。
 

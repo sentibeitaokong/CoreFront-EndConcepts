@@ -236,20 +236,18 @@ class SimpleComponent {
   }
 
   update() {
-    const newHtml = this.render()
+    const container = document.createElement('div')
+    container.innerHTML = this.render()
+    const newEl = container.firstChild
+    newEl.querySelector('button').addEventListener('click', () => {
+      this.state.count++
+      this.update()
+    })
     if (this.el) {
-      // 简化的更新：替换 innerHTML
-      this.el.innerHTML = newHtml
-    } else {
-      // 创建根元素
-      const container = document.createElement('div')
-      container.innerHTML = newHtml
-      this.el = container.firstChild
-      this.el.querySelector('button').addEventListener('click', () => {
-        this.state.count++
-        this.update()
-      })
+      // 简化的更新：用新根元素替换旧根元素（真实框架会通过虚拟 DOM Diff 局部更新）
+      this.el.replaceWith(newEl)
     }
+    this.el = newEl
   }
 
   mount(container) {

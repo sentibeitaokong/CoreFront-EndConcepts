@@ -94,12 +94,12 @@
 - `:where(a, b, c)`：功能与 `:is()` 相同，但**权重恒为 0**——专治“**组件库样式太霸道、我又不想加 `!important`**”。
 
 ```css
-/* ❌ 传统写法：特异性堆到 0,3,0，后面想覆盖只能上 !important */
+/* ❌ 传统写法：特异性堆到 0,4,1（3 个 class + 1 个伪类 + 1 个标签），后面想覆盖只能上 !important */
 .page .card .title a:hover {
   color: red;
 }
 
-/* ✅ 现代写法：用 :where() 把外层权重清零，整条规则只剩 0,1,0，随时可覆盖 */
+/* ✅ 现代写法：用 :where() 把外层权重清零，整条规则只剩 0,1,1，随时可覆盖 */
 :where(.page .card .title) a:hover {
   color: red;
 }

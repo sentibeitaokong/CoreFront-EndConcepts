@@ -256,7 +256,7 @@ Gulp 4.x 的 API 发生了重大变化，旧的 `gulpfile.js` 不再兼容。
 
 **解决方案**:
 
-- **首选 `dart-sass`**: `dart-sass` 是 Sass 官方现在主推的实现，它是纯 JavaScript 编写的，安装时不会有编译问题，且兼容性更好。
+- **首选 `dart-sass`**: `dart-sass` 是 Sass 官方现在主推的实现，由 Dart 编写并编译为纯 JavaScript 分发（npm 上的 `sass` 包），安装时不需要本地二进制编译，且兼容性更好。
 
   ```bash
   # 1. 卸载旧的

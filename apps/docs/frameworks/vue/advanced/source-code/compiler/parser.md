@@ -282,10 +282,10 @@ function parseTag(context, type: TagType) {
   // 3. 消费空白字符：吃掉标签名和属性之间的空格 (如 <div  id="app">)
   advanceSpaces(context)
 
-  // 4. 解析属性：实际上这里会调用 parseAttributes(context) 提取 id="app"
+  // 4. 解析属性：实际上这里会调用 parseAttributes(context, type) 提取 id="app"
   let props: (AttributeNode | DirectiveNode)[] = []
   if (type === TagType.Start) {
-    props = parseAttributes(context, tag)
+    props = parseAttributes(context, type)
   }
 
   // 5. 判断是否是自闭合标签 (如 <img />)
@@ -340,16 +340,16 @@ function parseAttributes(context, type: TagType) {
     !startsWith(context.source, '>') &&
     !startsWith(context.source, '/>')
   ) {
-    // 1. 每次循环前，先吃掉属性之间的空格 (例如 <div  id="app"> 中的多余空格)
-    advanceSpaces(context)
-
-    // 2. 调用核心的 parseAttribute 解析单个属性
+    // 1. 调用核心的 parseAttribute 解析单个属性
     const attr = parseAttribute(context)
 
-    // 3. 只有在开始标签时才记录属性（结束标签如 </div class="x"> 里的属性是非法的）
+    // 2. 只有在开始标签时才记录属性（结束标签如 </div class="x"> 里的属性是非法的）
     if (type === TagType.Start) {
       props.push(attr)
     }
+
+    // 3. 吃掉当前属性后的空格，避免 '>' / '/>' 前有空格时误进入下一轮 parseAttribute
+    advanceSpaces(context)
   }
 
   return props

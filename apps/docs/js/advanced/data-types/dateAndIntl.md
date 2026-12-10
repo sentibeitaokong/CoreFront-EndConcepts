@@ -47,10 +47,10 @@ const d4 = new Date(Date.UTC(2024, 0, 1)) // 明确按 UTC 构造
 | `performance.now()`                | 页面加载至今的**高精度**毫秒数（带小数），不受系统时间调整影响 |
 
 ```js
-Date.now() + // 例如 1704067200000（当前时刻）
-  new Date() // 同上（隐式转换）
-new Date('2024-01-01T00:00:00Z').getTime() // 1704067200000
-Date.parse('2024-01-01T00:00:00Z') // 1704067200000
+console.log(Date.now()) // 例如 1704067200000（当前时刻）
+console.log(+new Date()) // 同上（隐式转换）
+console.log(new Date('2024-01-01T00:00:00Z').getTime()) // 1704067200000
+console.log(Date.parse('2024-01-01T00:00:00Z')) // 1704067200000
 ```
 
 > `Date.now()` 只有毫秒精度且随系统时钟调整；测量耗时用 `performance.now()`（单调递增）。
@@ -609,7 +609,7 @@ DST 切换当天只有 23（或 25）小时，`(end - start) / 86400000` 会得�
 
 ### 6.9 `Intl.NumberFormat` 格式化大数为什么会失真？
 
-`format()` 接收的是 `Number`，整数超过 `2^53 - 1` 就无法精确表示。金额用「分」为单位的整数运算，超大数用 `BigInt` 计算、再自行格式化。
+如果传入的是 `Number`，整数超过 `Number.MAX_SAFE_INTEGER`（`2^53 - 1`）在进入 `format()` 之前就已经丢失精度了。金额建议用「分」为单位的整数运算；超大整数可以直接使用 `BigInt`，`Intl.NumberFormat.prototype.format()` 原生支持传入 `BigInt`（以及数字字符串）进行精确格式化，无需手动拼接。
 
 ### 6.10 如何做倒计时，避免 `setInterval` 漂移？
 

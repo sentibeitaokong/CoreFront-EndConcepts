@@ -57,7 +57,7 @@ Vue 的模板编译器（`@vue/compiler-dom` 或 `@vue/compiler-core`）在构�
 | **Tree-shaking** | 仅引入运行时需要的 API（如 `createVNode`、`openBlock`）。                    |
 
 ```javascript
-// 模板: <div>{{ msg }}</div>
+// 模板: <div><div>static text</div><p>{{ msg }}</p></div>
 // 编译后（简化）:
 import {
   toDisplayString as _toDisplayString,

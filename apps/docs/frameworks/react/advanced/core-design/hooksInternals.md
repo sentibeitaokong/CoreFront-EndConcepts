@@ -437,7 +437,7 @@ useEffect(() => {
 
 Hooks 的设计天然与并发模式兼容：
 
-- **每个渲染独立**:没有跨渲染的共享状态，React可以在内存中同时维护多套渲染版本(多棵workInProgress树)。
+- **每次渲染独立**：单次渲染对应一份独立快照，不会直接污染已提交的 `current` 树；当高优先级更新打断正在构建的 `workInProgress` 树时，React 可安全丢弃未完成的工作并按新优先级重新渲染（双缓冲只维护一棵 `current` 树与一棵 `workInProgress` 树）。
 - **Hook 复用支持中断重入**：`updateWorkInProgressHook` 的“**复用分支**”正是为“**渲染被打断后重入**”准备的——链表上已有节点就复用，而不是重复创建。
 - **Effect 可推迟**：`useEffect` 的清理和重新执行可以在合适的时机进行（Passive 阶段异步调度），不影响 UI 一致性。
 - **State 不可变**：状态更新通过替换而非修改（`basicStateReducer` 直接替换），避免并发修改的竞态问题。

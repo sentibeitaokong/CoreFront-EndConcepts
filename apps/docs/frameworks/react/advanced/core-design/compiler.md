@@ -50,7 +50,7 @@ function TodoList({ todos, filter }) {
     setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)))
   }, []) // 稍微漏掉一个依赖，就会引发陈旧闭包 (Stale Closure) 灾难
 
-  return <TodoList items={filteredTodos} onToggle={handleToggle} />
+  return <TodoItems items={filteredTodos} onToggle={handleToggle} />
 }
 ```
 
@@ -144,13 +144,13 @@ Automatic Runtime 实际上暴露了三个入口函数，分别对应不同的�
 
 [width(23,77)]
 
-| 优化                 | 说明                                                            |
-| -------------------- | --------------------------------------------------------------- |
-| **静态子元素扁平化** | `<div>a{b}c</div>` → `_jsx('div', { children: ['a', b, 'c'] })` |
-| **布尔属性简写**     | `<input disabled />` → `_jsx('input', { disabled: true })`      |
-| **空 children 省略** | `<div></div>` → `_jsx('div', {})`                               |
-| **Development 模式** | 注入 `__source`、`__self` 等调试信息                            |
-| **jsxs 优化**        | 有静态 key 的子元素使用 `jsxs()`，避免运行时 `children` 规范化  |
+| 优化                 | 说明                                                                             |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **静态子元素扁平化** | `<div>a{b}c</div>` → `_jsx('div', { children: ['a', b, 'c'] })`                  |
+| **布尔属性简写**     | `<input disabled />` → `_jsx('input', { disabled: true })`                       |
+| **空 children 省略** | `<div></div>` → `_jsx('div', {})`                                                |
+| **Development 模式** | 注入 `__source`、`__self` 等调试信息                                             |
+| **jsxs 优化**        | 包含多个静态子元素时使用 `jsxs()`，跳过运行时对静态数组子元素的 key 校验与规范化 |
 
 ## 3. React Compiler：革命性的自动记忆化
 
@@ -172,7 +172,7 @@ function TodoList({ todos, filter }) {
     setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)))
   }, []) // 稍微漏掉一个依赖，就会引发陈旧闭包 (Stale Closure) 灾难
 
-  return <TodoList items={filteredTodos} onToggle={handleToggle} />
+  return <TodoItems items={filteredTodos} onToggle={handleToggle} />
 }
 ```
 

@@ -294,11 +294,10 @@ function bubbleProperties(completedWork) {
            │
     ┌──────┴──────┐
     │             │
-
-Header Content (subtreeFlags = 0)
-(flags=0, (flags=0,
-subtreeFlags subtreeFlags
-= Update) = Placement)
+  Header       Content
+(flags=0,     (flags=0,
+subtreeFlags  subtreeFlags
+ = Update)    = Placement)
 ```
 
 ### 2.6 遍历过程
@@ -496,12 +495,11 @@ Mutation 阶段是 Commit 的核心——执行不可中断的 DOM 变更。它�
 
 ```javascript
 function commitMutationEffects(root, finishedWork, committedLanes) {
-  recursivelyTraverseMutationEffects(root, finishedWork, committedLanes)
-  commitReconciliationEffects(finishedWork)
+  commitMutationEffectsOnFiber(finishedWork, root, committedLanes)
 }
 
 function recursivelyTraverseMutationEffects(root, parentFiber, lanes) {
-  // 删除操作需要先处理父节点的 Deletion flag（见下文）
+  // 删除操作需要先处理父节点的 deletions（包含 ChildDeletion 标记的子节点）
   const deletions = parentFiber.deletions
   if (deletions !== null) {
     for (let i = 0; i < deletions.length; i++) {
@@ -509,7 +507,7 @@ function recursivelyTraverseMutationEffects(root, parentFiber, lanes) {
     }
   }
 
-  // 检查子树是否有工作
+  // 检查子树是否有工作，递归遍历所有后代节点
   if (parentFiber.subtreeFlags & MutationMask) {
     let child = parentFiber.child
     while (child !== null) {
@@ -517,15 +515,12 @@ function recursivelyTraverseMutationEffects(root, parentFiber, lanes) {
       child = child.sibling
     }
   }
-
-  // 处理当前节点自身
-  if (parentFiber.flags & MutationMask) {
-    commitMutationEffectsOnFiber(parentFiber, root, lanes)
-  }
 }
 
-// 处理单个 Fiber 节点的 Mutation 操作
+// 处理单个 Fiber 节点的 Mutation 操作（先递归子树，再处理自身）
 function commitMutationEffectsOnFiber(finishedWork, root, lanes) {
+  recursivelyTraverseMutationEffects(root, finishedWork, lanes)
+
   const flags = finishedWork.flags
 
   if (flags & Placement) {
@@ -539,14 +534,6 @@ function commitMutationEffectsOnFiber(finishedWork, root, lanes) {
     // 更新 DOM 属性：处理 style、事件、普通属性等
     const updateQueue = finishedWork.updateQueue
     commitUpdate(finishedWork.stateNode, updateQueue)
-  }
-
-  if (flags & ChildDeletion) {
-    // 删除旧的子 DOM 节点
-    const deletions = finishedWork.deletions
-    for (let i = 0; i < deletions.length; i++) {
-      commitDeletion(root, deletions[i], finishedWork)
-    }
   }
 }
 ```
@@ -676,7 +663,7 @@ function captureCommitPhaseError(fiber, error, lanes) {
   while (node !== null) {
     if (
       node.tag === ClassComponent &&
-      typeof node.type.componentDidCatch === 'function'
+      typeof node.stateNode?.componentDidCatch === 'function'
     ) {
       boundary = node
       break

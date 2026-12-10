@@ -163,9 +163,14 @@ async function fetchWithRetry(
     } catch (error) {
       lastError = error
 
-      // 拦截过滤：只重试特定的状态码 (如 429 限流, 503 不可用, 或网络断开)
+      // 拦截过滤：只重试特定的状态码 (如 429 限流, 503/504 不可用) 或网络断开 (status 为 undefined)
       const status = error.response?.status
-      if (status !== 429 && status !== 503 && status !== 504) {
+      if (
+        status !== undefined &&
+        status !== 429 &&
+        status !== 503 &&
+        status !== 504
+      ) {
         throw error // 非临时性错误 (如 400, 401, 500) 立即熔断放弃
       }
 

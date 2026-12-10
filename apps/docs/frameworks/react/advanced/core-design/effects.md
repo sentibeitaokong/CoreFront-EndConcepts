@@ -80,7 +80,7 @@ export const Passive = 0b1000 // useEffect
 :::
 
 > [!NOTE]
-> `tag` 同时承载**两类信息**：低 4 位（`HasEffect`）表示“**是否需要执行**”，其余位（`Passive/Layout/Insertion`）表示“**是什么类型**”。Commit 阶段用位运算 `effect.tag & flags` 一次性判断，无需拆字段。
+> `tag` 同时承载**两类信息**：最低位（`HasEffect`，`0b0001`）表示“**是否需要执行**”，其余位（`Passive/Layout/Insertion`）表示“**是什么类型**”。Commit 阶段用位运算 `effect.tag & flags` 一次性判断，无需拆字段。
 
 ### 3.2 Effect 环形链表
 
@@ -154,7 +154,7 @@ function mountEffectImpl(fiberFlags, hookFlags, create, deps) {
 export const UpdateEffect = /* ... */ // useLayoutEffect：同步副作用（Layout 阶段）
 export const PassiveEffect = /* ... */ // useEffect：异步副作用（Passive 阶段）
 export const InsertionEffect = /* ... */ // useInsertionEffect：Mutation 阶段（useLayoutEffect 前）
-export const PassiveStaticEffect = /* ... */ // 静态被动副作用（依赖在编译期确定，永不变化）
+export const PassiveStaticEffect = /* ... */ // 静态标记：表明 Fiber 持有持久的 useEffect（用于卸载清理及 Offscreen 隐藏/恢复）
 ```
 
 :::

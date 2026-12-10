@@ -91,8 +91,10 @@ function New() {
   var constructor = Array.prototype.shift.call(arguments)
   obj.__proto__ = constructor.prototype
   var ret = constructor.apply(obj, arguments)
-  // 如果构造函数中return 了对象则返回对象
-  return typeof ret === 'object' ? ret : obj
+  // 如果构造函数返回了非 null 的对象或函数，则返回该返回值，否则返回新创建的 obj
+  return (typeof ret === 'object' && ret !== null) || typeof ret === 'function'
+    ? ret
+    : obj
 }
 ```
 

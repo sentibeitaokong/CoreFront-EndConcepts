@@ -225,7 +225,6 @@ observer.observe(document.body)
 | `loading`         | `eager` / `lazy`                                                             | `lazy` 让非首屏 iframe 延迟加载，缓解首屏性能压力。               |
 | `referrerpolicy`  | `no-referrer` / `origin` / `strict-origin-when-cross-origin`                 | 控制 Referer 泄露，跨域嵌入第三方时通常需要收敛。                 |
 | `csp`             | 策略字符串                                                                   | 为被嵌入文档追加一层内容安全策略（实验性，需评估浏览器支持）。    |
-| `importance`      | `high` / `low` / `auto`                                                      | 提示浏览器加载优先级，旁路模块可置 `low` 让位给核心内容。         |
 
 `sandbox` 的 token 是权限管控的核心，逐个理解才能做到最小授权：
 

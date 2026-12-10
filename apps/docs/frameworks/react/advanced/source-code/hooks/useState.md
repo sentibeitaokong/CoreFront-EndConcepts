@@ -280,4 +280,4 @@ flowchart TD
 | 函数式更新          | action 入队，渲染时按当前累计状态依次执行           |
 | 自动批处理          | 同一事件循环中的多次更新合并为一次渲染              |
 
-`useState` 与 `useReducer` 共享同一条 Hook 链表和同一套更新队列。两者的状态计算、优先级过滤与 rebase 逻辑都在 `updateReducer` 中，可以回到 [useReducer](/frameworks/react/advanced/source-code/hooks/useReducer#_3-updatereducer-合并队列与按-lane-处理) 继续阅读；Effect 类 Hook 见 [useEffect](/frameworks/react/advanced/source-code/hooks/useEffect)。
+`useState` 与 `useReducer` 共享同一条 Hook 链表和同一套更新队列。两者的状态计算、优先级过滤与 rebase 逻辑都在 `updateReducer` 中，可以回到 [useReducer](/frameworks/react/advanced/source-code/hooks/useReducer#_3-更新阶段) 继续阅读；Effect 类 Hook 见 [useEffect](/frameworks/react/advanced/source-code/hooks/useEffect)。

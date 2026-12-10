@@ -26,14 +26,14 @@ fetch(url, [options])
 
 [width(19,17,64)]
 
-| 属性              | 描述                   | 常用值                                                                   |
-| :---------------- | :--------------------- | :----------------------------------------------------------------------- |
-| **`method`**      | 请求方法               | `'GET'` (默认), `'POST'`, `'PUT'`, `'DELETE'`                            |
-| **`headers`**     | 请求头对象             | `{'Content-Type': 'application/json'}`                                   |
-| **`body`**        | 请求体 (仅限 POST/PUT) | 必须是字符串 (`JSON.stringify(data)`), `FormData`, 或 `Blob`             |
-| **`mode`**        | 跨域模式               | `'cors'` (默认), `'no-cors'`, `'same-origin'`                            |
-| **`credentials`** | **Cookie 策略**        | `'omit'` (默认，不带Cookie), `'include'` (跨域带Cookie), `'same-origin'` |
-| **`cache`**       | 缓存策略               | `'default'`, `'no-store'`, `'reload'`, `'force-cache'`                   |
+| 属性              | 描述                   | 常用值                                                                                       |
+| :---------------- | :--------------------- | :------------------------------------------------------------------------------------------- |
+| **`method`**      | 请求方法               | `'GET'` (默认), `'POST'`, `'PUT'`, `'DELETE'`                                                |
+| **`headers`**     | 请求头对象             | `{'Content-Type': 'application/json'}`                                                       |
+| **`body`**        | 请求体 (仅限 POST/PUT) | 必须是字符串 (`JSON.stringify(data)`), `FormData`, 或 `Blob`                                 |
+| **`mode`**        | 跨域模式               | `'cors'` (默认), `'no-cors'`, `'same-origin'`                                                |
+| **`credentials`** | **Cookie 策略**        | `'same-origin'` (默认，同源带 Cookie), `'omit'` (不带 Cookie), `'include'` (跨域也带 Cookie) |
+| **`cache`**       | 缓存策略               | `'default'`, `'no-store'`, `'reload'`, `'force-cache'`                                       |
 
 ### 1.3 Response 对象方法
 
@@ -224,11 +224,12 @@ const xhr = new XMLHttpRequest()
 var method = 'GET',
   url = '/getStr'
 xhr.open(method, url, true)
-xhr.onreadystatechange = state => {
+xhr.onreadystatechange = () => {
   if (xhr.readyState === 4 && xhr.status === 200) {
     console.log(xhr.responseText)
   }
 }
+xhr.send()
 xhr.abort()
 ```
 
@@ -296,27 +297,36 @@ function send() {
 ```js
 const urlMap = {}
 function getHttp(url) {
-  const xhr = new XMLHttpRequest()
-  var method = 'GET'
+  // 1. 若已有相同 URL 的未完成请求，先取消旧请求
   if (urlMap[url]) {
-    urlMap[url] = urlMap[url] + 1
-  } else {
-    urlMap[url] = 1
+    urlMap[url].abort()
+    delete urlMap[url]
   }
-  xhr.open(method, url, true)
 
-  xhr.send({ age: 90 })
-  xhr.onreadystatechange = state => {
-    if (xhr.readyState === 4 && xhr.status === 200) {
-      // 请求成功了就删除记录
+  const xhr = new XMLHttpRequest()
+  const method = 'GET'
+  urlMap[url] = xhr
+
+  const cleanup = () => {
+    // 仅清理当前对应的请求实例，避免旧请求回调误删新请求记录
+    if (urlMap[url] === xhr) {
       delete urlMap[url]
-      console.log(xhr.responseText)
     }
   }
-  if (urlMap[url] !== 1) {
-    // 说明之前已经请求了、无需再请求
-    xhr.abort()
+
+  xhr.open(method, url, true)
+  xhr.onreadystatechange = () => {
+    if (xhr.readyState === 4) {
+      cleanup()
+      if (xhr.status >= 200 && xhr.status < 300) {
+        console.log(xhr.responseText)
+      }
+    }
   }
+  xhr.onerror = cleanup
+  xhr.onabort = cleanup
+
+  xhr.send()
 }
 
 getHttp('http://localhost:8000/getStr')
@@ -344,11 +354,11 @@ setTimeout(() => {
 - **正解**: 联系后端开发，在服务端响应头中添加 `Access-Control-Allow-Origin: *` (或你的域名)。
 - **开发期**: 使用 Webpack/Vite 的 Proxy 代理，或者 Nginx 反向代理。**前端代码里设置 `mode: 'no-cors'` 是没用的**（那只能发请求，拿不到响应）。
 
-### 4.2 为什么 `fetch` 没有自动带上 Cookie？
+### 4.2 为什么 `fetch` 跨域请求没有自动带上 Cookie？
 
-**原因**: 为了隐私，Fetch 默认不发送 Cookie。
+**原因**: Fetch 的 `credentials` 默认值是 `'same-origin'`（同源请求会自动携带 Cookie，但**跨域请求默认不携带**）。
 
-**解法**: 添加配置 `credentials: 'include'`。
+**解法**: 跨域需要携带 Cookie 时，显式添加配置 `credentials: 'include'`（同时服务端需返回 `Access-Control-Allow-Credentials: true` 且 `Access-Control-Allow-Origin` 不能为 `*`）。
 
 ```js
 fetch(url, { credentials: 'include' })

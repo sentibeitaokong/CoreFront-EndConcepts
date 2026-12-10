@@ -24,12 +24,11 @@
 
 ### 3.1 服务端渲染阶段
 
-服务端调用 `renderToString(App)` 后，Vue 会：
+服务端先通过 `createSSRApp(App)` 创建应用实例 `app`，再调用 `renderToString(app)` 后，Vue 会：
 
-- 创建 `createSSRApp()` 实例。
-- 执行组件的 `setup()` 和 `render()` 函数。
+- 执行应用实例中组件的 `setup()` 和 `render()` 函数。
 - 将组件树转换为 HTML 字符串。
-- 返回完整的 HTML，包含 `<head>` 中的资源链接和 `<body>` 中的页面内容。
+- 结合 HTML 模板返回完整页面，包含 `<head>` 中的资源链接和 `<body>` 中的页面内容。
 
 ```js
 import { createSSRApp } from 'vue'
@@ -128,7 +127,7 @@ const mountComponent = (initialVNode, container, ...) => {
 
 ### 4.3 事件激活：`$setup` 与事件追踪
 
-服务端不会处理事件绑定（如 `@click`），因此激活时需要进行**事件激活**。Vue 通过编译时的 `v-on` 转换和运行时的 `_track` 函数实现：
+服务端不会处理事件绑定（如 `@click`），因此激活时需要进行**事件激活**。Vue 会在编译阶段将 `v-on` 转换为 `onXxx` 属性（如 `onClick`），并在客户端激活阶段的 `hydrateElement` 中通过 `patchProp` 将事件监听器挂载到已有 DOM 元素上：
 
 ```typescript
 // 编译后的代码示例
@@ -489,13 +488,13 @@ onServerPrefetch(async () => {
 })
 ```
 
-- **使用流式渲染（Streaming SSR）**：对于大型页面，使用 `renderToStream` 替代 `renderToString`，可以更早地向浏览器发送 HTML 内容。
+- **使用流式渲染（Streaming SSR）**：对于大型页面，使用 `renderToNodeStream`（Node.js 环境）或 `renderToWebStream`（Web Streams 环境）替代 `renderToString`，可以更早地向浏览器发送 HTML 内容。
 
 ```js
-import { renderToStream } from 'vue/server-renderer'
+import { renderToNodeStream } from 'vue/server-renderer'
 
 // 边渲染边发送，浏览器可以更早开始解析 HTML
-const stream = renderToStream(app, ctx)
+const stream = renderToNodeStream(app, ctx)
 stream.pipe(res)
 ```
 

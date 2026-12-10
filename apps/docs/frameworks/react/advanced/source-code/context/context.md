@@ -767,6 +767,7 @@ export function scheduleContextWorkOnParentPath(
       alternate.childLanes = mergeLanes(alternate.childLanes, renderLanes)
     } else {
       // 两个 Fiber 都已包含这批 lane，说明更上层也已覆盖，可以提前结束。
+      break
     }
     // 到达传播起点就停止，不再往根方向合并。
     if (node === propagationRoot) {
@@ -822,21 +823,21 @@ sequenceDiagram
     P->>P: context._currentValue = 外层旧值
 ```
 
-如果 Provider 的值发生变化，`updateContextProvider` 还会在 push 之后调用 `propagateContextChange`，把消费者的 Lane 和祖先的 `childLanes` 标脏，触发下一轮只针对受影响子树的 Render。
+如果 Provider 的值发生变化，`updateContextProvider` 还会在 push 之后调用 `propagateContextChange`，把消费者的 Lane 和祖先路径的 `childLanes` 标脏，使**本轮 Render** 能够穿透 bailout，只针对受影响的子树继续向下协调。
 
 ## 7. 总结
 
 [width(40,60)]
 
-| 机制                              | 作用                                                |
-| --------------------------------- | --------------------------------------------------- |
-| `createContext`                   | 创建值容器、Provider 类型、Consumer 引用            |
-| `pushProvider`                    | 进入 Provider 时保存外层旧值并覆盖 `_currentValue`  |
-| `popProvider`                     | 离开 Provider 时从栈顶恢复外层值                    |
-| `ReactFiberStack`                 | 用全局值栈支撑嵌套 Provider 的后进先出恢复          |
-| `prepareToReadContext`            | 设置 `currentlyRenderingFiber`，清空并准备依赖链表  |
-| `readContext`                     | 读取当前值，把依赖追加到 Fiber 的依赖链表           |
-| `propagateContextChange`          | 值变化时沿子树找消费者，合并 `lanes` / `childLanes` |
-| `scheduleContextWorkOnParentPath` | 把消费者的 Lane 冒泡到 Provider 和根，缩小更新范围  |
+| 机制                              | 作用                                                               |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `createContext`                   | 创建值容器、Provider 类型、Consumer 引用                           |
+| `pushProvider`                    | 进入 Provider 时保存外层旧值并覆盖 `_currentValue`                 |
+| `popProvider`                     | 离开 Provider 时从栈顶恢复外层值                                   |
+| `ReactFiberStack`                 | 用全局值栈支撑嵌套 Provider 的后进先出恢复                         |
+| `prepareToReadContext`            | 设置 `currentlyRenderingFiber`，清空并准备依赖链表                 |
+| `readContext`                     | 读取当前值，把依赖追加到 Fiber 的依赖链表                          |
+| `propagateContextChange`          | 值变化时沿子树找消费者，合并 `lanes` / `childLanes`                |
+| `scheduleContextWorkOnParentPath` | 把消费者的 Lane 冒泡到 Provider（`propagationRoot`），缩小更新范围 |
 
 Context 的实现可以浓缩成一句话：**用值栈管理覆盖，用依赖链表记录谁读过，用 Lane 把变化送到消费者**。值栈保证嵌套正确，依赖链表保证更新可追踪，Lane 保证更新范围可控。

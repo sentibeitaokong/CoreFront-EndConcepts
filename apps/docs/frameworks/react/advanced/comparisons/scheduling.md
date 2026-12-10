@@ -14,7 +14,7 @@ const SyncLane: Lane =            0b0000000000000000000000000000001  // 1（同�
 const InputContinuousLane: Lane = 0b0000000000000000000000000000100  // 4（连续输入）
 const DefaultLane: Lane =         0b0000000000000000000000000010000  // 16（默认）
 const TransitionLane1: Lane =     0b0000000000000000000001000000000  // 512（startTransition）
-const IdleLane: Lane =            0b0100000000000000000000000000000  // 2^30（空闲）
+const IdleLane: Lane =            0b0100000000000000000000000000000  // 2^29（空闲）
 ```
 
 Lane 模型之所以用「**位掩码**」而非枚举数值，是为了用**单条 CPU 指令**完成优先级集合的合并、判断、取最高与剔除：
@@ -23,7 +23,7 @@ Lane 模型之所以用「**位掩码**」而非枚举数值，是为了用**单
 // Lane 位运算——用单次 CPU 指令实现高效优先级操作
 const lanes = SyncLane | DefaultLane // 合并多个更新来源
 const isSync = (lanes & SyncLane) !== NoLanes // 判断是否包含同步更新
-const highest = getHighestPriorityLane(lanes) // clz32 取最高优先级的位
+const highest = getHighestPriorityLane(lanes) // lanes & -lanes 取最高优先级的位
 lanes &= ~completedLane // 剔除已完成的 Lane
 const remaining = lanes & ~entangledLanes // 跳过纠缠 Lane
 ```
@@ -103,7 +103,7 @@ IMMEDIATE_PRIORITY_TIMEOUT = -1 // 立即过期（同步，等价于 SyncLane）
 USER_BLOCKING_PRIORITY_TIMEOUT = 250 // 250ms（用户交互）
 NORMAL_PRIORITY_TIMEOUT = 5000 // 5s（默认）
 LOW_PRIORITY_TIMEOUT = 10000 // 10s（低优先级）
-IDLE_PRIORITY_TIMEOUT = 1073741823 // 2^31-1，永不过期（仅空闲时执行）
+IDLE_PRIORITY_TIMEOUT = 1073741823 // 2^30-1，永不过期（仅空闲时执行）
 ```
 
 ### 2.2 工作循环与时间切片

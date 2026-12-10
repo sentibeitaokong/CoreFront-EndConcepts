@@ -412,7 +412,7 @@ watch(keyword, async (newVal, oldVal, onCleanup) => {
   const controller = new AbortController()
   // 注册清理逻辑：当 keyword 再次变化时，会先执行这里的代码
   onCleanup(() => {
-    console.log(`取消对 ${oldVal} 的网络请求`)
+    console.log(`取消对 ${newVal} 的网络请求`)
     controller.abort()
   })
   try {

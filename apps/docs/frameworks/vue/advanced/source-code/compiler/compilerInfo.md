@@ -519,7 +519,7 @@ export function render(_ctx, _cache) {
 }
 ```
 
-**生成的Javascipt AST：**
+**生成的 JavaScript AST：**
 
 ```json
 {

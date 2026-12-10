@@ -15,6 +15,10 @@ class MyPromise {
     this.onFulfillCallbacks = [] //成功回调
     this.onRejectedCallbacks = [] //失败回调
     const resolve = value => {
+      // 如果 resolve 的值本身是 Promise / thenable，则递归展开并采用其状态
+      if (isPromise(value)) {
+        return value.then(resolve, reject)
+      }
       // 只有状态为 PENDING 时才允许修改状态，因为promise状态不可逆
       if (this.status === PENDING) {
         this.status = FULFILLED
@@ -197,9 +201,10 @@ static all(values){
         if (!isIterable(values)) {
                 throw new TypeError(`${values} is not iterable (cannot read property Symbol(Symbol.iterator))`);
         }
-        let len=values.length
+        const list = Array.from(values)
+        let len = list.length
         if(len===0){
-            resolve([])
+            return resolve([])
         }
         //获得所有成功的promise对象返回值
         const processResultByKey = (value,index)=>{
@@ -209,7 +214,7 @@ static all(values){
                 resolve(resultArr)
             }
         }
-        values.forEach((value,i)=>{
+        list.forEach((value,i)=>{
             if(isPromise(value)){
                 //成功返回成功状态，并返回所有promise对象返回值，否则为失败
                 value.then(value=>{
@@ -229,23 +234,26 @@ static all(values){
 //当所有promise对象都失败时，状态为失败，否则为成功
 static any(values){
     return new MyPromise((resolve,reject)=>{
-        let count=0
-        let len=values.length
-        if(len===0){
-            resolve([])
-        }
         if (!isIterable(values)) {
             throw new TypeError(`${values} is not iterable (cannot read property Symbol(Symbol.iterator))`);
         }
-        values.forEach((item,i)=>{
+        const list = Array.from(values)
+        let len = list.length
+        if(len===0){
+            return reject(new AggregateError([], 'All promises were rejected'))
+        }
+        let count=0
+        const errors = new Array(len)
+        list.forEach((item,i)=>{
             if(isPromise(item)){
                 //不能用 (resolve,reject) 当回调参数，那样会遮蔽外层的 resolve、reject
                 item.then(value=>{
                     resolve(value)
                 },reason=>{
+                    errors[i] = reason
                     count++
-                    if(count===values.length){
-                        reject(new Error('All promises were rejected'))
+                    if(count===len){
+                        reject(new AggregateError(errors, 'All promises were rejected'))
                     }
                 })
             }else{
@@ -265,13 +273,13 @@ static race(values){
         if (!isIterable(values)) {
             throw new TypeError(`${values} is not iterable (cannot read property Symbol(Symbol.iterator))`);
         }
-        values.forEach(value=>{
+        for (const value of values) {
             if(isPromise(value)){
                 value.then(resolve,reject)
             }else{
                 resolve(value);
             }
-        })
+        }
     })
 }
 ```
@@ -287,30 +295,31 @@ static allSettled(values){
         if (!isIterable(values)) {
             throw new TypeError(`${values} is not iterable (cannot read property Symbol(Symbol.iterator))`);
         }
-        let len=values.length
+        const list = Array.from(values)
+        let len = list.length
         if(len===0){
-            resolve([])
+            return resolve([])
         }
-        const addData=(status,value,i)=>{
+        const addData=(status,val,i)=>{
             count++
-            result[i]={
-                status,
-                value
-            }
+            result[i] =
+                status === 'fulfilled'
+                    ? { status, value: val }
+                    : { status, reason: val }
             if(count===len){
                 resolve(result)
             }
         }
 
-        values.forEach((item,i)=>{
+        list.forEach((item,i)=>{
             if(isPromise(item)){
                 item.then(res=>{
-                    addData('Fulfilled',res,i)
+                    addData('fulfilled',res,i)
                 },reason=>{
-                    addData('Rejected',reason,i)
+                    addData('rejected',reason,i)
                 })
             }else {
-                addData('Fulfilled',item,i)
+                addData('fulfilled',item,i)
             }
         })
     })
@@ -465,6 +474,10 @@ class MyPromise {
     this.onFulfillCallbacks = [] //成功回调
     this.onRejectedCallbacks = [] //失败回调
     const resolve = value => {
+      // 如果 resolve 的值本身是 Promise / thenable，则递归展开并采用其状态
+      if (isPromise(value)) {
+        return value.then(resolve, reject)
+      }
       // 只有状态为 PENDING 时才允许修改状态，因为promise状态不可逆
       if (this.status === PENDING) {
         this.status = FULFILLED
@@ -627,9 +640,10 @@ class MyPromise {
           `${values} is not iterable (cannot read property Symbol(Symbol.iterator))`,
         )
       }
-      let len = values.length
+      const list = Array.from(values)
+      let len = list.length
       if (len === 0) {
-        resolve([])
+        return resolve([])
       }
       //获得所有成功的promise对象返回值
       const processResultByKey = (value, index) => {
@@ -639,7 +653,7 @@ class MyPromise {
           resolve(resultArr)
         }
       }
-      values.forEach((value, i) => {
+      list.forEach((value, i) => {
         if (isPromise(value)) {
           //成功返回成功状态，并返回所有promise对象返回值，否则为失败
           value.then(value => {
@@ -654,17 +668,19 @@ class MyPromise {
   //当所有promise对象都失败时，状态为失败，否则为成功
   static any(values) {
     return new MyPromise((resolve, reject) => {
-      let count = 0
-      let len = values.length
-      if (len === 0) {
-        resolve([])
-      }
       if (!isIterable(values)) {
         throw new TypeError(
           `${values} is not iterable (cannot read property Symbol(Symbol.iterator))`,
         )
       }
-      values.forEach((item, i) => {
+      const list = Array.from(values)
+      let len = list.length
+      if (len === 0) {
+        return reject(new AggregateError([], 'All promises were rejected'))
+      }
+      let count = 0
+      const errors = new Array(len)
+      list.forEach((item, i) => {
         if (isPromise(item)) {
           //不能用 (resolve,reject) 当回调参数，那样会遮蔽外层的 resolve、reject
           item.then(
@@ -672,9 +688,10 @@ class MyPromise {
               resolve(value)
             },
             reason => {
+              errors[i] = reason
               count++
-              if (count === values.length) {
-                reject(new Error('All promises were rejected'))
+              if (count === len) {
+                reject(new AggregateError(errors, 'All promises were rejected'))
               }
             },
           )
@@ -692,13 +709,13 @@ class MyPromise {
           `${values} is not iterable (cannot read property Symbol(Symbol.iterator))`,
         )
       }
-      values.forEach(value => {
+      for (const value of values) {
         if (isPromise(value)) {
           value.then(resolve, reject)
         } else {
           resolve(value)
         }
-      })
+      }
     })
   }
   static deferred() {
@@ -719,33 +736,34 @@ class MyPromise {
           `${values} is not iterable (cannot read property Symbol(Symbol.iterator))`,
         )
       }
-      let len = values.length
+      const list = Array.from(values)
+      let len = list.length
       if (len === 0) {
-        resolve([])
+        return resolve([])
       }
-      const addData = (status, value, i) => {
+      const addData = (status, val, i) => {
         count++
-        result[i] = {
-          status,
-          value,
-        }
+        result[i] =
+          status === 'fulfilled'
+            ? { status, value: val }
+            : { status, reason: val }
         if (count === len) {
           resolve(result)
         }
       }
 
-      values.forEach((item, i) => {
+      list.forEach((item, i) => {
         if (isPromise(item)) {
           item.then(
             res => {
-              addData('Fulfilled', res, i)
+              addData('fulfilled', res, i)
             },
             reason => {
-              addData('Rejected', reason, i)
+              addData('rejected', reason, i)
             },
           )
         } else {
-          addData('Fulfilled', item, i)
+          addData('fulfilled', item, i)
         }
       })
     })
@@ -848,9 +866,9 @@ const rejected2 = MyPromise.reject(-2)
 MyPromise.race([rejected1, resolved1, resolved2]) //err1 -1
 MyPromise.any([rejected1, resolved1, resolved2]) // result 1
 MyPromise.all([rejected1, resolved1, resolved2, rejected2]) //err1 -1
-//result [{ status: 'Fulfilled', value: 1 },
-// { status: 'Fulfilled', value: 17 },
-// { status: 'Rejected', value: -1 }]
+//result [{ status: 'fulfilled', value: 1 },
+// { status: 'fulfilled', value: 17 },
+// { status: 'rejected', reason: -1 }]
 const p = MyPromise.allSettled([resolved1, resolved2, rejected1])
 p.then(result => {
   console.log('result', result)

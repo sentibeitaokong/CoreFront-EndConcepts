@@ -349,7 +349,7 @@ function genNode(node, context) {
       genConditionalExpression(node, context)
       break
     case NodeTypes.JS_ARRAY_EXPRESSION:
-      // 处理 JS 数组结构：这是 v-for 编译后的最终形态
+      // 处理 JS 数组结构：用于生成动态属性列表、子节点数组等（v-for 实际编译为 _renderList 函数调用）
       genArrayExpression(node, context)
       break
     case NodeTypes.JS_OBJECT_EXPRESSION:

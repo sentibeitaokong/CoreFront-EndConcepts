@@ -278,7 +278,7 @@ function setupRenderEffect(instance, initialVNode, container, ...) {
 // Vue 3 patch 函数的核心逻辑（简化）
 function patch(oldVNode, newVNode, container, ...) {
   // 1. 类型不同 → 直接卸载旧节点，挂载新节点
-  if (oldVNode.type !== newVNode.type) {
+  if (oldVNode && oldVNode.type !== newVNode.type) {
     unmount(oldVNode)
     oldVNode = null  // 使后续逻辑走挂载分支
   }

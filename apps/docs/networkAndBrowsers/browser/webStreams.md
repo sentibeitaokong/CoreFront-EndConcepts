@@ -56,7 +56,7 @@ const stream = new ReadableStream(underlyingSource?, queuingStrategy?)
 const reader = stream.getReader({ mode }) // mode: 'default' | 'byob'
 await reader.read()                        // → { value, done }
 await reader.cancel(reason?)               // 取消读取并释放锁
-await stream.pipeThrough(transform, options?)
+stream.pipeThrough(transform, options?)    // 同步返回新的 ReadableStream
 await stream.pipeTo(writable, options?)
 stream.tee()                               // → [ReadableStream, ReadableStream]
 stream.cancel(reason?)
@@ -548,11 +548,12 @@ async function copy(readable, writable) {
 const res = await fetch('/file.bin')
 const reader = res.body.getReader({ mode: 'byob' }) // Bring Your Own Buffer
 
-const buffer = new ArrayBuffer(1024)
+let buffer = new ArrayBuffer(1024)
 while (true) {
   const { done, value } = await reader.read(new Uint8Array(buffer))
   if (done) break
   console.log('读取了', value.byteLength, '字节')
+  buffer = value.buffer // 旧 buffer 已被 detach，复用返回的新 buffer 继续读取
 }
 ```
 
@@ -773,7 +774,7 @@ UTF-8 的一个汉字占 3 字节，**可能被切在块的边界上**，单独�
 
 - `for await (const chunk of stream)`：在循环处抛，用 `try...catch` 包住。
 - `reader.read()`：返回的 Promise reject，且**此后每次 `read()` 都会持续 reject**。
-- `pipeTo()` / `pipeThrough()`：返回的 Promise reject（除非传了 `preventAbort` 等选项改变了默认行为）。
+- `pipeTo()`：返回的 Promise reject（除非传了 `preventAbort` 等选项改变了默认行为）；`pipeThrough()` 同步返回新的 `ReadableStream`，错误会在消费该流（如 `read()` / `pipeTo()`）时抛出。
 
 流一旦被 `controller.error(reason)` 置错就**不可恢复**，只能重建一条新流。
 

@@ -805,10 +805,10 @@ JS 里装饰器最自然的形态是**高阶函数**——接收函数，返回�
 
 ```js
 function withTiming(fn) {
-  return function timed(...args) {
+  return async function timed(...args) {
     const start = performance.now()
     try {
-      return fn.apply(this, args)
+      return await fn.apply(this, args)
     } finally {
       const cost = performance.now() - start
       console.log(`${fn.name || 'anonymous'} 耗时 ${cost.toFixed(2)} ms`)

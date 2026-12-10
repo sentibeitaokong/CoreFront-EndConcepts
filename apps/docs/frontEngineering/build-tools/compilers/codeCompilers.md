@@ -78,8 +78,9 @@ module.exports = {
     },
     "transform": {
       "react": { "runtime": "automatic" }
-    },
-    "target": "es2015"
+    }
+    // 注意：jsc.target 与下方 env 互斥，不能同时配置，否则 SWC 会报错；
+    // 若不需要按 browserslist 自动注入 polyfill，可删去 env 改用 "target": "es2015"
   },
   "env": {
     "targets": "> 0.25%, not dead",

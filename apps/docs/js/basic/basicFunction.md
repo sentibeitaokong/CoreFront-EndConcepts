@@ -250,7 +250,7 @@ function sayHello() {
 }
 
 // 函数表达式: No Hoisting ❌
-// sayGoodbye(); // TypeError: sayGoodbye is not a function
+// sayGoodbye(); // ReferenceError: Cannot access 'sayGoodbye' before initialization（const 存在暂时性死区；若用 var 声明则会报 TypeError: sayGoodbye is not a function）
 const sayGoodbye = function () {
   console.log('Goodbye!')
 }

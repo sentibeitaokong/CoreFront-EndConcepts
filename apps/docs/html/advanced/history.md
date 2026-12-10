@@ -124,15 +124,15 @@ window.addEventListener('hashchange', event => {
 
 `pushState` 的 `state` 参数会被浏览器用**结构化克隆（Structured Clone）算法**序列化后存在磁盘上（随会话历史持久化），因此：
 
-- **支持**：普通对象/数组、`Date`、`Map`、`Set`、`ArrayBuffer`、TypedArray 等。
-- **不支持**：函数、`Symbol`、DOM 节点、含循环引用的对象（会抛 `DataCloneError`）。
+- **支持**：普通对象/数组、`Date`、`Map`、`Set`、`ArrayBuffer`、TypedArray，以及**含循环引用的对象**（与 `JSON.stringify` 不同，结构化克隆能正确处理循环引用）。
+- **不支持**：函数、`Symbol`、DOM 节点（会抛 `DataCloneError`）。
 - **跨刷新保留**：`pushState` 后即使 F5 刷新，浏览器也会**自动恢复** `history.state`，因此 `history.state` 刷新后仍然有值。
 
 ```js
 history.pushState({ id: 1, from: 'list' }, '', '/detail/1')
-// 用户点击后退后，在 popstate 里取回：
+// 当用户继续跳转到下一页后再点击「后退」回到 /detail/1 时，在 popstate 里取回：
 window.addEventListener('popstate', e => {
-  console.log(e.state) // { id: 1, from: 'list' }
+  console.log(e.state) // 回到 /detail/1 时为 { id: 1, from: 'list' }；若刚 pushState 后立刻后退，则为上一条历史记录的 state
 })
 ```
 
@@ -400,18 +400,18 @@ window.addEventListener('pushstate', e => {
 
 ### 5.6 `popstate` 会在页面加载时触发吗？
 
-**大部分现代浏览器不会**，但**部分浏览器（尤其旧版 Firefox）会**在页面加载时触发一次 `popstate`，`event.state` 为 `null`，这会导致首次进入页面就误执行一次路由渲染。
+**现代浏览器都不会**（HTML 规范明确规定页面首次加载不触发 `popstate`，仅早期旧版 Chrome < 34 / Safari 曾触发过一次 `event.state === null` 的 `popstate`）。
 
-**解法**：初始化时加标志位过滤：
+**避坑**：**切勿**用标志位无条件忽略“第一次 `popstate`”，否则在所有现代浏览器中，用户第一次点击后退/前进按钮会被直接吞掉。若需防止重复渲染，应比对当前路径与上次已渲染路径来做幂等判断：
 
 ```js
-let isInit = true
-window.addEventListener('popstate', e => {
-  if (isInit) {
-    isInit = false
-    return // 跳过加载时的那次虚假触发
-  }
-  render(location.pathname)
+let lastPath = location.pathname
+render(lastPath)
+
+window.addEventListener('popstate', () => {
+  if (location.pathname === lastPath) return // 路径未变化则跳过
+  lastPath = location.pathname
+  render(lastPath)
 })
 ```
 

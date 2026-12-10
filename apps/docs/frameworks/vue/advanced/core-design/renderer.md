@@ -223,8 +223,8 @@ const renderer = createRenderer({
       return rect;
     }
   },
-  patchProp(el, key, val) {
-    el[key] = val;
+  patchProp(el, key, prevValue, nextValue) {
+    el[key] = nextValue;
   },
   insert(el, parent) {
     parent.addChild(el);

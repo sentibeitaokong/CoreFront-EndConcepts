@@ -102,15 +102,15 @@ Axios.prototype.request = function (config) {
 }
 //dispatchRequest函数是用于调用适配器方法来进行接口调用的
 function dispatchRequest(config) {
-  //xhrAapter是适配器函数
-  return xhrAapter(config)
+  //xhrAdapter是适配器函数
+  return xhrAdapter(config)
     .then(response => {
       //成功返回值
       return response
     })
     .catch(error => {
-      //失败返回值
-      return error
+      //失败返回值，必须继续抛出或返回 rejected 状态的 Promise，避免吞掉错误
+      return Promise.reject(error)
     })
 }
 ```
@@ -175,7 +175,7 @@ axios.interceptors.response.use(
 ## Axios取消请求
 
 ```js
-function xhrAapter(config) {
+function xhrAdapter(config) {
   console.log('适配器函数')
   let requestData = config.data
   //适配器函数返回一个Prosmise对象，便于处理接口返回值
@@ -398,18 +398,18 @@ Axios.prototype.request = function (config) {
 }
 //dispatchRequest函数是用于调用适配器方法来进行接口调用的
 function dispatchRequest(config) {
-  //xhrAapter是适配器函数
-  return xhrAapter(config)
+  //xhrAdapter是适配器函数
+  return xhrAdapter(config)
     .then(response => {
       //成功返回值
       return response
     })
     .catch(error => {
-      //失败返回值
-      return error
+      //失败返回值，必须继续抛出或返回 rejected 状态的 Promise，避免吞掉错误
+      return Promise.reject(error)
     })
 }
-function xhrAapter(config) {
+function xhrAdapter(config) {
   console.log('适配器函数')
   let requestData = config.data
   //适配器函数返回一个Prosmise对象，便于处理接口返回值

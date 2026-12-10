@@ -294,9 +294,8 @@ r.sticky // true
 ES6 为正则表达式新增了 `flags` 属性，会返回正则表达式的修饰符：
 
 ```js
-;/abc/gi.source / // "abc"（ES5 的 source 属性返回正文）
-  abc /
-  gi.flags // "gi"（ES6 的 flags 属性返回修饰符）
+console.log(/abc/gi.source) // "abc"（ES5 的 source 属性返回正文）
+console.log(/abc/gi.flags) // "gi"（ES6 的 flags 属性返回修饰符）
 ```
 
 ### **2.3 `s` 标志 (dotAll 模式) - (ES9/ES2018)**
@@ -634,7 +633,7 @@ new RegExp('\\d+').test('123') // 构造函数，需要双斜杠
 
 ### 3.2 循环使用 `exec()` 查找所有匹配时，为什么有时会无限循环？
 
-- 如果正则表达式有 `g` 标志，`exec()` 会在每次匹配成功后更新 `regex.lastIndex`。如果你的循环条件或模式没有正确更新 `lastIndex`，或者模式不能匹配到空字符串，可能会导致无限循环。
+- 如果正则表达式有 `g` 标志，`exec()` 会在每次匹配成功后更新 `regex.lastIndex`。如果你的循环条件没有正确处理，或者正则模式**能够匹配空字符串**（匹配到零宽度内容时 `lastIndex` 不会自动前进），就会在同一个位置反复匹配，导致无限循环。
 - **解决方案**: 确保 `lastIndex` 被正确管理。`String.prototype.matchAll()` 是一个更现代、更安全的替代方案。
 
 ### 3.3 `^` 和 `$` 在 `m` 标志下和没有 `m` 标志下有什么区别？

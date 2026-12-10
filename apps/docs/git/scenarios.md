@@ -127,15 +127,14 @@
 **如何编辑冲突文件**
 当你打开冲突文件时，会看到：
 
-```markdown
+```text
 <<<<<<< HEAD
 // 这是你当前分支（HEAD）所做的修改
 const color = "blue";
 =======
 // 这是你正在合并进来的那个分支所做的修改
 const color = "red";
-
-> > > > > > > main
+>>>>>>> main
 ```
 
 - `<<<<<<< HEAD` 到 `=======` 之间的内容，是你**当前所在分支**的修改。
@@ -221,34 +220,28 @@ const color = "red";
 
 一个前端项目常见的 `.gitignore` 文件：
 
-```markdown
+```gitignore
 # 依赖目录
-
 node_modules/
 
 # 构建产物
-
 dist/
 build/
 
 # 环境变量（含密钥，切勿提交）
-
 .env
 .env.local
 
 # 日志文件
-
-_.log
-npm-debug.log_
+*.log
+npm-debug.log*
 
 # 编辑器/系统文件
-
 .vscode/
 .idea/
 .DS_Store
 
 # 缓存目录
-
 .cache/
 coverage/
 ```

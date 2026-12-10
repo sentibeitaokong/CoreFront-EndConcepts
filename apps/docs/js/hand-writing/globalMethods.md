@@ -52,15 +52,17 @@ function New() {
   var constructor = Array.prototype.shift.call(arguments)
   obj.__proto__ = constructor.prototype
   var ret = constructor.apply(obj, arguments)
-  // 如果构造函数中return 了对象则返回对象
-  return typeof ret === 'object' ? ret : obj
+  // 如果构造函数中 return 了对象或函数（排除 null），则返回该值，否则返回新创建的对象
+  return (typeof ret === 'object' && ret !== null) || typeof ret === 'function'
+    ? ret
+    : obj
 }
 ```
 
-## instaceOf方法
+## instanceOf方法
 
 ```js
-function instaceOf(target, origin) {
+function instanceOf(target, origin) {
   //基本类型（含 null、undefined）不是任何构造函数创建的实例
   if (
     target === null ||

@@ -224,7 +224,7 @@ function MouseTracker({ render }) {
 }
 ```
 
-```jsx [child.jsx]
+```jsx [App.jsx]
 //决定UI
 function App() {
   return (
@@ -390,7 +390,7 @@ function BottomLayer() {
 
 :::code-group
 
-```jsx [hemeContext.js]
+```jsx [ThemeContext.js]
 import { createContext } from 'react'
 export const ThemeContext = createContext('light')
 ```

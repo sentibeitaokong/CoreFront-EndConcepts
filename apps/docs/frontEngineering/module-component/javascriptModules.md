@@ -282,7 +282,7 @@ button.onclick = async () => {
 
 **结论**：要么一直用 `module.exports` 赋值，要么只用 `exports.xxx` 挂属性，别混着写。
 
-### 8.2 为什么 `require` 拿到的值后来变了，`import` 却能拿到最新值？
+### 8.2 为什么模块内部值变了，`require` 拿到的还是旧值，而 `import` 能拿到最新值？
 
 CommonJS 导出的是值的浅层拷贝（快照），模块内部后续修改不会反映到外部；ES Modules 导出的是“**实时绑定**”（Live Bindings），拿到的是指向源变量内存地址的引用，所以能读到最新值。
 

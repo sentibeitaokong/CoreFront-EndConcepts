@@ -346,7 +346,7 @@ function memoize(func, hasher) {
   var memoized = function (key) {
     var cache = memoized.cache
     var address = '' + (hasher ? hasher.apply(this, arguments) : key)
-    if (!cache[address]) {
+    if (!Object.prototype.hasOwnProperty.call(cache, address)) {
       cache[address] = func.apply(this, arguments)
     }
     return cache[address]

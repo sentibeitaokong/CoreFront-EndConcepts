@@ -1,5 +1,5 @@
 ---
-outline: [2, 4] # 这个页面将显示 h2 和 h3 标题
+outline: [2, 4] # 这个页面将显示 h2 到 h4 标题
 ---
 
 # Vue 组件通信全景指南 (Component Communication)
@@ -34,7 +34,6 @@ console.log(props.foo)
 除了使用字符串数组来声明 `props` 外，还可以使用对象的形式：
 
 ```vue
-//除了使用字符串数组来声明 props 外，还可以使用对象的形式：
 <script setup>
 defineProps({
   title: String,
@@ -58,13 +57,12 @@ defineProps<{
 
 ```vue
 <script setup>
-const props = defineProps(['foo'])
+const { foo } = defineProps(['foo'])
 
 watchEffect(() => {
-  //Vue 3.4及以下版本打印foo常量
+  // Vue 3.4 及以下版本直接解构会丢失响应性，只打印初始值
+  // Vue 3.5+ 中，编译器会自动将解构出的 `foo` 转换为 `props.foo`（保持响应性）
   console.log(foo)
-  //Vue 3.5+  `foo` 由编译器转换为 `props.foo`等效于下面
-  console.log(props.foo)
 })
 </script>
 ```
@@ -770,7 +768,7 @@ const attrs = useAttrs()
 
 <!--提供插槽内容-->
 <BaseLayout>
-  <!--v-slot='header' 等效于#header-->
+  <!-- v-slot:header 等效于 #header -->
   <template #header>
     <h1>Here might be a page title</h1>
   </template>

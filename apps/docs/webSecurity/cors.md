@@ -14,11 +14,11 @@
 
 [width(18,82)]
 
-| 限制维度         | 严格要求                                                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **HTTP 方法**    | 只能是 `GET`、`POST`、`HEAD` 三者之一。                                                                                                                                   |
-| **HTTP 请求头**  | 只能包含安全的默认系统头（如 `Accept`、`Accept-Language`、`Content-Language`、`Last-Modified` 等）。**绝对不允许**包含任何自定义请求头（如 `Authorization`、`X-Token`）。 |
-| **Content-Type** | 只能是以下三种传统表单格式之一：<br/>1. `text/plain`<br/>2. `multipart/form-data` (常用于文件上传)<br/>3. `application/x-www-form-urlencoded` (传统的键值对表单)          |
+| 限制维度         | 严格要求                                                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **HTTP 方法**    | 只能是 `GET`、`POST`、`HEAD` 三者之一。                                                                                                                                                 |
+| **HTTP 请求头**  | 只能包含 CORS 安全的默认请求头（如 `Accept`、`Accept-Language`、`Content-Language`、`Content-Type`、`Range` 等）。**绝对不允许**包含任何自定义请求头（如 `Authorization`、`X-Token`）。 |
+| **Content-Type** | 只能是以下三种传统表单格式之一：<br/>1. `text/plain`<br/>2. `multipart/form-data` (常用于文件上传)<br/>3. `application/x-www-form-urlencoded` (传统的键值对表单)                        |
 
 ### 1.2 简单请求的工作流程
 
@@ -103,7 +103,7 @@
 - **防线二：后端显式返回放行许可头**。
   - 服务端响应中必须包含 `Access-Control-Allow-Credentials: true`。
 
-- **警告**：一旦开启了身份凭证（`Allow-Credentials: true`），后端的 `Access-Control-Allow-Origin` **绝对不能**设置为通配符 `*`。服务端必须动态读取请求头中的 `Origin` 字段，并将其原封不动地反射回响应头中，否则浏览器会直接报错拦截。
+- **警告**：一旦开启了身份凭证（`Allow-Credentials: true`），后端的 `Access-Control-Allow-Origin` **绝对不能**设置为通配符 `*`，否则浏览器会直接报错拦截。服务端必须基于**明确的可信域名白名单**严格校验请求头中的 `Origin`，**仅在命中白名单时**才将该 `Origin` 回显到响应头中（并建议配合 `Vary: Origin`）——**严禁未经校验就无条件原样反射任意 `Origin`**，否则等同于向全网开放带凭证的跨域访问，攻击者站点可直接窃取用户登录态下的敏感数据。
 
 ### 3.2 预检缓存 (Access-Control-Max-Age)
 

@@ -55,7 +55,7 @@ export function h(type: any, propsOrChildren?: any, children?: any): VNode {
   }
   // 如果用户传递了三个或以上的参数，那么证明第二个参数一定代表了 props
   else {
-    // 如果参数在三个以上，则从第二个参数开始，把后续所有参数都作为 children
+    // 如果参数在三个以上，则从第三个参数开始，把后续所有参数都作为 children
     if (l > 3) {
       children = Array.prototype.slice.call(arguments, 2)
     }
@@ -120,7 +120,7 @@ export function createVNode(type, props, children?): VNode {
   // 3. 根据 type 确定 shapeFlag 的基础类型
   let shapeFlag = 0
   if (isString(type)) {
-    //文本
+    // 普通 HTML 元素
     shapeFlag = ShapeFlags.ELEMENT
   } else if (isSuspense(type)) {
     shapeFlag = ShapeFlags.SUSPENSE
@@ -153,6 +153,7 @@ function createBaseVNode(
     __v_isVNode: true,
     type,
     props,
+    children,
     shapeFlag,
     key: props?.key || null,
   } as VNode

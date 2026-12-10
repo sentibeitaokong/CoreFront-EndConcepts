@@ -213,24 +213,24 @@ encodeURI(illFormed) // 报错
 encodeURI(illFormed.toWellFormed()) // 正确
 ```
 
-[width(16,15,24,23,22)]
+[width(17,9,24,28,22)]
 
-| 方法                                 | ES 版本           | 描述                                                                                   | 关键行为/参数                                                            | 示例                                                                          |
-| ------------------------------------ | ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| codePointAt(index)                   | ES6               | 正确返回指定索引位置字符的 Unicode 码点，解决 charCodeAt() 无法处理 4 字节字符的问题。 | index: 字符位置（基于 UTF-16 单元），4 字节字符仍需指向其第一个单元。    | '𠮷a'.codePointAt(0) -> 134071 ('𠮷a'.codePointAt(0)).toString(16) -> "20bb7" |
-| normalize(form)                      | ES6               | 将 Unicode 字符串的不同表示方法统一为指定形式（Unicode 正规化）。                      | form: NFC(默认), NFD, NFKC, NFKD。                                       | '\\u01D1'.normalize() === '\\u004F\\u030C'.normalize() -> true                |
-| includes(substring, position)        | ES6               | 检查字符串是否包含指定子串。                                                           | position: (可选) 开始搜索索引，默认 0。                                  | 'Hello world!'.includes('o') -> true                                          |
-| startsWith(prefix, position)         | ES6               | 检查字符串是否以指定前缀开头。                                                         | position: (可选) 视为"开头"的索引，默认 0。                              | 'Hello world!'.startsWith('world', 6) -> true                                 |
-| endsWith(suffix, position)           | ES6               | 检查字符串是否以指定后缀结尾。                                                         | position: (可选) 逻辑结束位置（针对前 position 个字符），默认 length。   | 'Hello world!'.endsWith('Hello', 5) -> true                                   |
-| repeat(count)                        | ES6               | 将原字符串重复 count 次，返回新字符串。                                                | count: 取整；负数/Infinity 报错；0~-1 之间视为 0；NaN 视为 0。           | 'x'.repeat(3) -> "xxx"                                                        |
-| padStart(targetLength, padString)    | ES2017            | 从头部补全，直到达到 targetLength。                                                    | padString: (可选) 补全字符串，默认空格。                                 | '5'.padStart(2, '0') -> "05"                                                  |
-| padEnd(targetLength, padString)      | ES2017            | 从尾部补全，直到达到 targetLength。                                                    | padString: (可选) 补全字符串，默认空格。                                 | 'x'.padEnd(4, 'ab') -> "xaba"                                                 |
-| trimStart()                          | ES2019            | 消除头部空白符（空格、tab、换行等）。                                                  | 无                                                                       | const s = ' abc '; s.trimStart() -> "abc "                                    |
-| trimEnd()                            | ES2019            | 消除尾部空白符。                                                                       | 无                                                                       | const s = ' abc '; s.trimEnd() -> " abc"                                      |
-| matchAll(regexp)                     | ES2020            | 返回所有匹配的迭代器。                                                                 | regexp: 必须是带 g 标志的正则。                                          | [...'aabb'.matchAll(/a/g)] -> [['a'], ['a']]                                  |
-| replaceAll(searchValue, replacement) | ES2021            | 替换所有匹配的子串。                                                                   | searchValue: 字符串或带 g 的正则；replacement: 字符串（支持 $n）或函数。 | 'aabbcc'.replaceAll('b', '\_') -> "aa\_\_cc"                                  |
-| at(index)                            | Stage 3 (ES2024+) | 返回指定位置字符，支持负索引。                                                         | index: 可为负数。                                                        | const str = 'hello'; str.at(-1) -> "o"                                        |
-| toWellFormed()                       | ES2024            | 处理代理字符对，将单个代理字符替换为 U+FFFD。                                          | 无                                                                       | "ab\uD800".toWellFormed() -> 'ab'                                             |
+| 方法                                 | ES 版本 | 描述                                                                                   | 关键行为/参数                                                            | 示例                                                                          |
+| ------------------------------------ | ------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| codePointAt(index)                   | ES6     | 正确返回指定索引位置字符的 Unicode 码点，解决 charCodeAt() 无法处理 4 字节字符的问题。 | index: 字符位置（基于 UTF-16 单元），4 字节字符仍需指向其第一个单元。    | '𠮷a'.codePointAt(0) -> 134071 ('𠮷a'.codePointAt(0)).toString(16) -> "20bb7" |
+| normalize(form)                      | ES6     | 将 Unicode 字符串的不同表示方法统一为指定形式（Unicode 正规化）。                      | form: NFC(默认), NFD, NFKC, NFKD。                                       | '\\u01D1'.normalize() === '\\u004F\\u030C'.normalize() -> true                |
+| includes(substring, position)        | ES6     | 检查字符串是否包含指定子串。                                                           | position: (可选) 开始搜索索引，默认 0。                                  | 'Hello world!'.includes('o') -> true                                          |
+| startsWith(prefix, position)         | ES6     | 检查字符串是否以指定前缀开头。                                                         | position: (可选) 视为"开头"的索引，默认 0。                              | 'Hello world!'.startsWith('world', 6) -> true                                 |
+| endsWith(suffix, position)           | ES6     | 检查字符串是否以指定后缀结尾。                                                         | position: (可选) 逻辑结束位置（针对前 position 个字符），默认 length。   | 'Hello world!'.endsWith('Hello', 5) -> true                                   |
+| repeat(count)                        | ES6     | 将原字符串重复 count 次，返回新字符串。                                                | count: 取整；负数/Infinity 报错；0~-1 之间视为 0；NaN 视为 0。           | 'x'.repeat(3) -> "xxx"                                                        |
+| padStart(targetLength, padString)    | ES2017  | 从头部补全，直到达到 targetLength。                                                    | padString: (可选) 补全字符串，默认空格。                                 | '5'.padStart(2, '0') -> "05"                                                  |
+| padEnd(targetLength, padString)      | ES2017  | 从尾部补全，直到达到 targetLength。                                                    | padString: (可选) 补全字符串，默认空格。                                 | 'x'.padEnd(4, 'ab') -> "xaba"                                                 |
+| trimStart()                          | ES2019  | 消除头部空白符（空格、tab、换行等）。                                                  | 无                                                                       | const s = ' abc '; s.trimStart() -> "abc "                                    |
+| trimEnd()                            | ES2019  | 消除尾部空白符。                                                                       | 无                                                                       | const s = ' abc '; s.trimEnd() -> " abc"                                      |
+| matchAll(regexp)                     | ES2020  | 返回所有匹配的迭代器。                                                                 | regexp: 必须是带 g 标志的正则。                                          | [...'aabb'.matchAll(/a/g)] -> [['a'], ['a']]                                  |
+| replaceAll(searchValue, replacement) | ES2021  | 替换所有匹配的子串。                                                                   | searchValue: 字符串或带 g 的正则；replacement: 字符串（支持 $n）或函数。 | 'aabbcc'.replaceAll('b', '\_') -> "aa\_\_cc"                                  |
+| at(index)                            | ES2022  | 返回指定位置字符，支持负索引。                                                         | index: 可为负数。                                                        | const str = 'hello'; str.at(-1) -> "o"                                        |
+| toWellFormed()                       | ES2024  | 处理代理字符对，将单个代理字符替换为 U+FFFD。                                          | 无                                                                       | "ab\uD800".toWellFormed() -> 'ab\uFFFD'                                       |
 
 ## **3. ES6+ 字符串扩展**
 
@@ -243,13 +243,15 @@ encodeURI(illFormed.toWellFormed()) // 正确
 
 ```js
 // 传统写法
-'There are <b>' +
+const str1 =
+  'There are <b>' +
   basket.count +
   '</b> items in your basket, <em>' +
   basket.onSale +
   '</em> are on sale!'
-  // 模板字符串
-  `There are <b>${basket.count}</b> items in your basket, <em>${basket.onSale}</em> are on sale!`
+
+// 模板字符串
+const str2 = `There are <b>${basket.count}</b> items in your basket, <em>${basket.onSale}</em> are on sale!`
 ```
 
 多行字符串会保留所有空格和缩进（不想要可用 `trim()`）：
@@ -267,8 +269,11 @@ $('#list').html(`
 
 ```js
 let x = 1,
-  y = 2`${x} + ${y} = ${x + y}` // "1 + 2 = 3"
-let obj = { x: 1, y: 2 }`${obj.x + obj.y}` // "3"
+  y = 2
+console.log(`${x} + ${y} = ${x + y}`) // "1 + 2 = 3"
+
+let obj = { x: 1, y: 2 }
+console.log(`${obj.x + obj.y}`) // "3"
 ```
 
 若大括号内值不是字符串会按规则转字符串(对象调用 `toString`),变量未声明会报错,模板字符串还可嵌套。

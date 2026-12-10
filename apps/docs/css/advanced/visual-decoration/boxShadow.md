@@ -293,14 +293,11 @@ filter: grayscale(1) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
 - 给当前元素加 `position: relative; z-index: 1;` 提高层级。
 - 或者给当前元素加 `margin`，留出显示阴影的空间。
 
-### 4.2 为什么我的阴影会导致页面出现横向滚动条？
+### 4.2 `box-shadow` 会导致页面出现横向滚动条吗？
 
-**原因**：虽然阴影不占布局空间，但它算作“**视觉溢出 (Visual Overflow)**”。如果右侧阴影延伸出了屏幕宽度，浏览器会显示滚动条。
+**不会**。`box-shadow` 属于**绘制溢出（Ink Overflow）**而非可滚动溢出（Scrollable Overflow），按 CSS 规范**不会**撑大滚动区域，也不会触发横向或纵向滚动条。
 
-**解法**：
-
-- 减小阴影尺寸。
-- 在父容器（或 body）上设置 `overflow-x: hidden`。
+**排查**：如果加了阴影后出现横向滚动条，通常是因为元素本身的宽度（如 `100vw`）、负外边距、`transform` 位移或定位子元素超出了视口，而非阴影本身所致；可定位实际越界的元素，或在容器上设置 `overflow-x: clip` / `hidden`。
 
 ### 4.3 `box-shadow` 只能做外阴影吗？
 
@@ -339,10 +336,8 @@ input {
 }
 ```
 
-### 4.6 为什么给透明背景的盒子加 `box-shadow`，阴影会透过盒子显示出来？
+### 4.6 给透明背景的盒子加 `box-shadow`，外阴影会透过盒子内部显示出来吗？
 
-**现象**：`background-color: transparent`，加了阴影后，盒子里面看起来灰灰的。
+**不会**。按照 CSS 规范，外阴影（非 `inset`）会在元素的 `border-box` 内部被强制裁剪，只绘制在边框盒之外的区域——即使 `background-color: transparent`，外阴影也不会透过元素内部显示。
 
-**机制**：`box-shadow` 默认是在元素**背面**绘制的，但不会被元素的 `background` 裁剪（除非是 inset）。如果元素没背景色，自然能看到背后的阴影。
-
-**解法**：如果这是你不想要的效果，你必须给元素一个不透明的 `background-color`。
+**排查**：如果透明盒子内部看起来有阴影，通常是误用了 `inset` 内阴影，或是使用了 `filter: drop-shadow()` 导致阴影作用于内部文字/子元素。

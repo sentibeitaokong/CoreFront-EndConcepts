@@ -44,7 +44,7 @@ function mountState(initialState) {
 
 function updateState() {
   const hook = updateWorkInProgressHook() // 按顺序取下一个 hook
-  const update = hook.queue.pending?.next // 环形链表中最早的 update
+  let update = hook.queue.pending?.next // 环形链表中最早的 update
   if (update != null) {
     let newState = hook.baseState // 从基准状态重放所有 update
     do {

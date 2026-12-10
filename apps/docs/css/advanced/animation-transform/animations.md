@@ -153,7 +153,7 @@ animation: move 2s 1s linear infinite alternate;
 
 **痛点**: 简单的 `classList.add` 和 `remove` 如果在同一帧执行，浏览器会合并操作，导致动画不重播。
 
-**解决**: **强制重绘 (Force Reflow)**。
+**解决**: **强制重排/回流 (Force Reflow)**。
 
 ```js
 const box = document.querySelector('.box')
@@ -161,7 +161,7 @@ const box = document.querySelector('.box')
 // 1. 移除 class
 box.classList.remove('anim')
 
-// 2. 触发重绘 (读取 offsetWidth 会强制浏览器计算布局)
+// 2. 触发重排/回流 (读取 offsetWidth 会强制浏览器重新计算布局)
 void box.offsetWidth
 
 // 3. 重新添加 class

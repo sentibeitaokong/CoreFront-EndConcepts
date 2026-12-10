@@ -276,7 +276,7 @@ Rollup 的生命周期被划分为两个完全隔离的阶段：**构建阶段�
 
 :::code-group
 
-```typescript [rollup-pulgin-enterprise-master.ts]
+```typescript [rollup-plugin-enterprise-master.ts]
 //生成一个极其严谨的“安检放行函数”，用来决定当前的文件到底该不该被你的插件处理。
 import { createFilter } from '@rollup/pluginutils'
 //MagicString作用：在极度复杂的源码篡改过程中，保持原始索引稳定，并完美生成 SourceMap”的微型库
@@ -553,6 +553,8 @@ import typescript from 'rollup-plugin-typescript2' //将 TypeScript (.ts) 编译
 import postcss from 'rollup-plugin-postcss' //强大的 CSS/样式处理流水线。
 import terser from '@rollup/plugin-terser' //极其强悍的代码压缩和混淆工具。
 import dts from 'rollup-plugin-dts' //将零散的 TypeScript 类型声明合并为单一文件。
+import autoprefixer from 'autoprefixer'
+import cssnano from 'cssnano'
 import fs from 'fs' //Node.js 内置的文件系统模块，用于读写本地文件。
 
 // 动态读取 package.json，自动将 dependencies 和 peerDependencies 设为外部依赖
@@ -580,7 +582,7 @@ const basePlugins = [
     extract: 'dist/index.css', // 提取为独立的 CSS 文件
     minimize: true,
     use: ['sass'], //开启底层的 Sass/SCSS 编译器
-    plugins: [require('autoprefixer')(), require('cssnano')()],
+    plugins: [autoprefixer(), cssnano()],
   }),
 ]
 
@@ -627,7 +629,7 @@ export default [
 
 :::code-group
 
-```json [packgae.json]
+```json [package.json]
 {
   "name": "enterprise-ui",
   "version": "1.0.0",
@@ -672,7 +674,7 @@ export default [
 
 ### 4.6 组件暴露规范 (以 Button 为例)
 
-为了让组件既支持 `app.use(EnterpriseUI)` 全局注册，又支持 `import { Button } }` 局部注册，我们需要统一暴露规范。
+为了让组件既支持 `app.use(EnterpriseUI)` 全局注册，又支持 `import { Button }` 局部注册，我们需要统一暴露规范。
 
 :::code-group
 

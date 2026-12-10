@@ -152,9 +152,21 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+</script>
+```
 
-// 设置默认值
-const { visible = true } = defineProps<Props>()
+如果需要为基于类型的 props 设置默认值（Vue 3.5+ 支持响应式 Props 解构，注意同一个 `<script setup>` 中只能调用一次 `defineProps`）：
+
+```vue
+<script setup lang="ts">
+interface Props {
+  title: string
+  items: string[]
+  visible?: boolean
+}
+
+// 设置默认值（与上面的 defineProps 二选一）
+const { title, items, visible = true } = defineProps<Props>()
 </script>
 ```
 
@@ -254,16 +266,16 @@ declare module '@vue/runtime-core' {
 
 ## 8. 常见类型工具
 
-Vue 3 导出了一些辅助类型，用于提取组件或 API 的类型。
+Vue 3 及官方类型工具包 `vue-component-type-helpers` 提供了一些辅助类型，用于提取组件或 API 的类型。
 
 [width(36,64)]
 
-| 类型                            | 作用                              |
-| ------------------------------- | --------------------------------- |
-| `ComponentProps`                | 提取组件的 props 类型             |
-| `ComponentEmits`                | 提取组件的 emits 类型             |
-| `PropType`                      | 用于复杂 props 类型标注           |
-| `MaybeRef` / `MaybeRefOrGetter` | 表示可能是 ref 或普通值的联合类型 |
+| 类型                            | 作用                                                       |
+| ------------------------------- | ---------------------------------------------------------- |
+| `ComponentProps`                | 提取组件的 props 类型（来自 `vue-component-type-helpers`） |
+| `ComponentEmit`                 | 提取组件的 emits 类型（来自 `vue-component-type-helpers`） |
+| `PropType`                      | 用于复杂 props 类型标注（来自 `vue`）                      |
+| `MaybeRef` / `MaybeRefOrGetter` | 表示可能是 ref 或普通值的联合类型（来自 `vue`）            |
 
 :::details 示例
 

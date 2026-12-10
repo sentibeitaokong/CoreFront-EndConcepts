@@ -138,7 +138,7 @@ outline: [2, 3] # 这个页面将显示 h2 和 h3 标题
 
 ### 4.2 同样是打包独立的库，我该选 Rollup 还是 tsup？
 
-取决于你的库**是否包含复杂的 UI 组件和样式样式链**：
+取决于你的库**是否包含复杂的 UI 组件和样式链**：
 
 - **选 tsup**：如果你的库是**纯 TypeScript 工具函数（Utils）、自定义 Hooks 集合、SDK 或 Node.js 脚本**。tsup 基于 esbuild，打包速度快、零配置支持 ESM/CJS 双发、自动打包 `.d.ts` 体验极其顺滑。
 - **选 Rollup**：如果你的库是**包含复杂样式、模板解析的 UI 组件库（如基于 Vue 3 SFC 或 React JSX 的组件库）**。因为这类组件库需要深度定制 CSS 提取、Tailwind 注入、Vue 编译器联动等，这类需求需要 Rollup 极其庞大细腻的插件生态支撑。

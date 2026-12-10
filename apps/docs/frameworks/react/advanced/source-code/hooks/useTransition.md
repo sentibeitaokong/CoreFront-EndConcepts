@@ -214,8 +214,8 @@ flowchart TD
     H --> I["优先级抬到 ContinuousEventPriority"]
     I --> J["setPending(true)：紧急更新，先渲染 pending"]
     J --> K["ReactCurrentBatchConfig.transition = {}"]
-    K --> L["callback：更新拿到 TransitionLane"]
-    L --> M["setPending(false)：transition lane，随过渡一起提交"]
+    K --> L["setPending(false)：transition lane，随过渡一起提交"]
+    L --> M["callback()：更新拿到 TransitionLane"]
     M --> N["finally 恢复优先级与 transition 上下文"]
 ```
 

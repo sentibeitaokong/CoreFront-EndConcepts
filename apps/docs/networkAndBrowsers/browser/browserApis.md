@@ -590,7 +590,7 @@ btn.onclick = () => navigator.clipboard.writeText(text)
 
 按可能性从高到低：
 
-- **权限是 `default` 而非 `granted`**：`new Notification()` 会直接抛错，先读 `Notification.permission`。
+- **权限非 `granted`（如 `default` 或 `denied`）**：`new Notification()` 不会抛出 JS 异常，而是静默不展示（并触发实例的 `error` 事件），调用前应先检查 `Notification.permission`。
 - **被系统吞了**：勿扰模式、专注助手、系统通知中心折叠都会影响展示——页面内的消息中心才是可靠落点。
 - **被自己的 `tag` 顶掉了**：同一 `tag` 的新通知会替换旧的，若业务把 `tag` 写死且频繁触发，用户只会看到最新一条。
 - **iOS 上压根没走 PWA**

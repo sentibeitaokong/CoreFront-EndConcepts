@@ -335,7 +335,7 @@ const AsyncChart = defineAsyncComponent(() => import('./Chart.vue'))
 const AsyncComponent = () => import('./MyComponent.vue')
 ```
 
-- **Vue 3 的改变**：Vue 3 内部处理普通函数和异步组件的逻辑发生了分歧。必须使用 **`defineAsyncComponent`** 包裹,否则Vue3会把这个工厂函数当成一个普通的setup渲染函数，从而在控制台报出无法解析组件的警告。
+- **Vue 3 的改变**：Vue 3 内部处理函数式组件和异步组件的逻辑发生了分歧。必须使用 **`defineAsyncComponent`** 包裹，否则 Vue 3 会把这个普通函数当成函数式组件（Functional Component），从而导致渲染异常或报出警告。
 
 ```js
 import { defineAsyncComponent } from 'vue'

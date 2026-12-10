@@ -34,7 +34,7 @@ export function ref(value?: unknown) {
 }
 //通过 shallow 参数区分深层 ref 和浅层 ref（shallowRef）
 function createRef(rawValue: unknown, shallow: boolean) {
-  //判断是不是ref类型，不是的话直接返回值本身
+  // 判断是不是 ref 类型，是的话直接返回该 ref 本身
   if (isRef(rawValue)) {
     return rawValue
   }

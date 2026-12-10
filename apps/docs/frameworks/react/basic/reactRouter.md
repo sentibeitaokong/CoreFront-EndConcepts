@@ -150,7 +150,7 @@ function Form() {
     // 1. 绝对路径跳转
     navigate('/success')
 
-    // 2. 传递隐式状态 (state 存在内存里，URL 上看不见，刷新会丢失！)
+    // 2. 传递隐式状态（state 存在浏览器 History API 中，URL 上看不见；当前标签页刷新不会丢失，但新开标签页或直接输入 URL 访问时为 null）
     navigate('/profile', { state: { fromPage: 'form', userId: 123 } })
 
     // 3. 历史穿梭
@@ -340,22 +340,33 @@ return <Outlet key={location.pathname} /> // 完美解决假死问题
 
 ### 5.5 为什么我的页面崩溃了，报了红屏错误：“**A component suspended while responding to synchronous input...**”？
 
-这是使用 `React.lazy` 时 100% 会遇到的新手死穴：**忘记包裹 `<Suspense>`**。
+这是在**同步用户事件**中触发了组件挂起（如切到 `React.lazy` 懒加载页面），却**没有把对应的状态更新包裹在 `startTransition` 中**导致的。
 
-- **原理**：`React.lazy` 加载组件本质上是抛出了一个未完成的 Promise 给 React 底层引擎。React 引擎接住这个 Promise 后，会往组件树的上方去寻找 `<Suspense>` 边界来接管状态。
-- **后果**：如果你没写 `<Suspense>`，或者你把 `<Suspense>` 写在了被懒加载组件的里面，React 一路向上找一直找到应用根节点都没找到可以接盘的人，它就会直接绝望崩溃。
-- **解法**：永远确保 `React.lazy` 生成的组件，在其渲染路径的上方，**必定**有一个 `<Suspense>` 在罩着它。
+- **原理**：当用户点击按钮或输入内容触发同步更新时，如果新视图里的 `React.lazy` 组件抛出未完成的 Promise 导致挂起，React 拒绝在同步交互中把当前已经可见的 UI 突然替换成 `<Suspense>` 的 fallback，于是直接抛出该错误提示你用 `startTransition` 将这次切换标记为非紧急过渡。（注：如果只是完全忘了包裹 `<Suspense>`，报错则是 `A React component suspended while rendering, but no fallback UI was specified.`。）
+- **解法**：使用 `startTransition`（或 `useTransition`）包裹触发懒加载组件渲染的状态更新/路由跳转，同时确保外层有 `<Suspense>` 兜底。
 
 ```jsx
-const UserPage = React.lazy(() => import('./UserPage'))
+import { lazy, Suspense, startTransition, useState } from 'react'
+
+const UserPage = lazy(() => import('./UserPage'))
 
 function App() {
+  const [tab, setTab] = useState('home')
+
+  function handleOpenUser() {
+    // 用 startTransition 包裹会触发挂起的状态更新
+    startTransition(() => {
+      setTab('user')
+    })
+  }
+
   return (
-    // 懒加载组件的渲染路径上方必须有 Suspense 兜底
     <Suspense fallback={<Spinner />}>
-      <Routes>
-        <Route path="/user" element={<UserPage />} />
-      </Routes>
+      {tab === 'user' ? (
+        <UserPage />
+      ) : (
+        <button onClick={handleOpenUser}>查看用户</button>
+      )}
     </Suspense>
   )
 }

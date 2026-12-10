@@ -417,8 +417,11 @@ onmessage = function(event) {
           messagesDiv.innerHTML += '<p><strong>连接已关闭。</strong></p>'
         }
 
-        ws.onerror = function (error) {
-          messagesDiv.innerHTML += `<p style="color: red;"><strong>错误:</strong> ${error.message}</p>`
+        ws.onerror = function (event) {
+          // 注意：WebSocket 的 error 事件参数为普通 Event 对象，没有 .message 属性
+          console.error('WebSocket error:', event)
+          messagesDiv.innerHTML +=
+            '<p style="color: red;"><strong>错误:</strong> WebSocket 连接发生错误</p>'
         }
       }
 
@@ -480,7 +483,7 @@ onmessage = function(event) {
       function changePage(pageName, title, url) {
         loadContent(pageName)
         // ⭐ 使用 pushState 修改 URL 和浏览器历史记录，但不重新加载页面
-        history.pushState({ page: pageName }, title, url)
+        history.pushState({ page: pageName, title }, title, url)
         document.title = title // 改变页面标题
       }
 
@@ -498,7 +501,11 @@ onmessage = function(event) {
 
       // 初始加载页面内容
       loadContent('主页')
-      history.replaceState({ page: '主页' }, 'HTML5 History API 示例', '/') // 设置初始状态
+      history.replaceState(
+        { page: '主页', title: 'HTML5 History API 示例' },
+        'HTML5 History API 示例',
+        '/',
+      ) // 设置初始状态
     </script>
   </body>
 </html>

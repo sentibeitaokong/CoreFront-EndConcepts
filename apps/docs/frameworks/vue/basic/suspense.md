@@ -5,7 +5,7 @@ outline: [2, 3] # 这个页面将显示 h2 和 h3 标题
 # Vue 异步依赖边界管理器 (`<Suspense>`)
 
 > [!IMPORTANT] 注意
-> 截至目前，`<Suspense>` 仍是一项**实验性特性 (Experimental)**，其 API 在未来版本中可能会发生微调，但在生态中已被广泛使用。)\_
+> 截至目前，`<Suspense>` 仍是一项**实验性特性 (Experimental)**，其 API 在未来版本中可能会发生微调，但在生态中已被广泛使用。
 
 ## 1. 核心概念
 
@@ -45,10 +45,12 @@ outline: [2, 3] # 这个页面将显示 h2 和 h3 标题
 <template>
   <!-- <Suspense> 能够统一协调它内部所有的异步任务 -->
   <Suspense>
-    <!-- 1. 默认插槽 (必须写)：放置你真正想要渲染的复杂异步组件树 -->
+    <!-- 1. 默认插槽 (必须写，且只能有单个根节点)：放置你真正想要渲染的复杂异步组件树 -->
     <template #default>
-      <AsyncUserProfile />
-      <AsyncDashboard />
+      <div>
+        <AsyncUserProfile />
+        <AsyncDashboard />
+      </div>
     </template>
 
     <!-- 2. 后备插槽 (必须写)：在 default 插槽没准备好之前，展示这个占位符 -->

@@ -456,7 +456,7 @@ class Person {
 
 const robin = new Person('Robin')
 
-;(robin.hello(), 'How are you, Robin?')
+robin.hello() // 'How are you, Robin?'
 ```
 
 ```typescript
@@ -937,25 +937,25 @@ c.x = 123
 ```typescript
 type ClassAutoAccessorDecorator = (
   value: {
-    get: () => unknown;
-    set(value: unknown) => void;
+    get: () => unknown
+    set: (value: unknown) => void
   },
   context: {
-    kind: "accessor";
-    name: string | symbol;
-    access: { get(): unknown, set(value: unknown): void };
-    static: boolean;
-    private: boolean;
-    addInitializer(initializer: () => void): void;
-  }
+    kind: 'accessor'
+    name: string | symbol
+    access: { get(): unknown; set(value: unknown): void }
+    static: boolean
+    private: boolean
+    addInitializer(initializer: () => void): void
+  },
 ) => {
-  get?: () => unknown;
-  set?: (value: unknown) => void;
-  initialize?: (initialValue: unknown) => unknown;
-} | void;
+  get?: () => unknown
+  set?: (value: unknown) => void
+  init?: (initialValue: unknown) => unknown
+} | void
 ```
 
-第一个参数是一个对象，包含该`accessor`属性的 get 和 set。装饰器可返回新对象，其中的新存取器取代原来的（相当于拦截）；返回对象还可含`initialize`函数，用来改私有属性的初始值。也可以不返回值；返回其他类型的值或含其他属性的对象会报错。
+第一个参数是一个对象，包含该`accessor`属性的 get 和 set。装饰器可返回新对象，其中的新存取器取代原来的（相当于拦截）；返回对象还可含`init`函数，用来改私有属性的初始值。也可以不返回值；返回其他类型的值或含其他属性的对象会报错。
 
 ## addInitializer() 方法（新语法）
 
@@ -1246,7 +1246,7 @@ foo.anotherMethod()
 此后只要调用`someMethod`或`anotherMethod`，就会自动发出事件。
 
 ```bash
-$ bash-node index.js
+$ babel-node index.js
 频道:  component
 事件:  foo.some.message
 数据:  { my: 'data' }
@@ -1995,7 +1995,7 @@ console.log(order)
 
 ### 3. 为什么装饰器不能用于函数？
 
-- 因为**函数提升**：函数声明先被提升，装饰器表达式却在原位置求值，求值时被装饰的函数还没赋值，拿到的是`undefined`。
+- 因为**函数提升**：函数声明会被提升到作用域顶部，如果允许在函数声明上使用装饰器，提升时所依赖的装饰器变量（例如 `var add`）尚未赋值，此时拿到的是 `undefined`（若是 `let`/`const` 还会触发暂时性死区报错）。
 - 类不会提升，其定义必须先求值才能使用，所以装饰器用在类上没问题。
 - 一定要给函数加能力，直接用高阶函数：`const wrapped = withLog(fn)`。详见前文“为什么装饰器不能用于函数？”一节。
 

@@ -95,7 +95,7 @@ function Stopwatch() {
     // 2. 将定时器 ID 存入保险箱的 current 属性中
     clearInterval(intervalRef.current)
     intervalRef.current = setInterval(() => {
-      setNow(Date.now()) // 只有这个 setState 会导致页面每秒重渲染
+      setNow(Date.now()) // 只有这个 setState 会导致页面每 10ms 重渲染一次
     }, 10)
   }
 

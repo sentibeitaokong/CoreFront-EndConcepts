@@ -341,7 +341,7 @@ requestIdleCallback(
     }
   },
   { timeout: 1000 },
-) // 若一直空闲，最多等 1000ms 强制执行
+) // 若一直繁忙，最多等 1000ms 强制执行
 ```
 
 `requestIdleCallback` 的回调**不保证被执行**：这一帧忙得连喘气的空都没有时，浏览器可以整帧跳过，一直拖到 `timeout` 到点才强制执行。所以它只适合「可有可无、晚一点也没关系」的工作。
@@ -410,7 +410,7 @@ function chunkedProcess(items, handle, done) {
 
 ### 4.4 兼容性垫片
 
-`requestIdleCallback` 目前**只有 Chrome 支持**，Firefox/Safari 需用 `setTimeout` 降级：
+`requestIdleCallback` 已在主流现代浏览器中得到支持（Chrome 47+、Firefox 55+、Edge 79+、Safari 18.4+），但若需兼容旧版 Safari 等老环境，仍可用 `setTimeout` 降级：
 
 ```javascript
 window.requestIdleCallback =
@@ -660,14 +660,14 @@ io.observe(canvas)
 
 [width(36,32,32)]
 
-| API                                       | 支持情况                                  | 备注                         |
-| ----------------------------------------- | ----------------------------------------- | ---------------------------- |
-| `requestAnimationFrame`                   | 所有现代浏览器，IE10 及以上               | 无需前缀，可以直接用         |
-| `cancelAnimationFrame`                    | 与 rAF 同步                               | 取消无效 id 是静默无操作     |
-| `requestIdleCallback`                     | Chrome / Edge 47+；Firefox、Safari 未实现 | 必须准备垫片或降级方案       |
-| `setTimeout` / `setInterval`              | 全平台                                    | 后台标签页被节流到约 1s 一次 |
-| `element.animate()`（WAAPI）              | 现代浏览器全支持                          | IE 不支持                    |
-| `ResizeObserver` / `IntersectionObserver` | 现代浏览器全支持                          | IE 不支持，老项目需要垫片    |
+| API                                       | 支持情况                                           | 备注                           |
+| ----------------------------------------- | -------------------------------------------------- | ------------------------------ |
+| `requestAnimationFrame`                   | 所有现代浏览器，IE10 及以上                        | 无需前缀，可以直接用           |
+| `cancelAnimationFrame`                    | 与 rAF 同步                                        | 取消无效 id 是静默无操作       |
+| `requestIdleCallback`                     | Chrome 47+ / Firefox 55+ / Edge 79+ / Safari 18.4+ | 旧版 Safari 等老环境需降级方案 |
+| `setTimeout` / `setInterval`              | 全平台                                             | 后台标签页被节流到约 1s 一次   |
+| `element.animate()`（WAAPI）              | 现代浏览器全支持                                   | IE 不支持                      |
+| `ResizeObserver` / `IntersectionObserver` | 现代浏览器全支持                                   | IE 不支持，老项目需要垫片      |
 
 - **SSR / Node.js 里没有 `requestAnimationFrame`**（见 §3.8），模块顶层调用会抛 `ReferenceError`，必须放进「只在浏览器执行」的生命周期或环境守卫。
 - **`requestIdleCallback` 只在浏览器主线程存在**，Web Worker 里没有；Worker 里分片要用 `setTimeout` 或 `MessageChannel`。

@@ -61,7 +61,7 @@ function coinChangeGreedy(coins, amount) {
 }
 
 console.log(coinChangeGreedy([25, 10, 5, 1], 67))
-// 输出: 4 (计算过程: 2个25, 1个10, 0个5, 2个1 -> 25*2 + 10 + 1*2)
+// 输出: 6 (计算过程: 2个25, 1个10, 1个5, 2个1 -> 25*2 + 10*1 + 5*1 + 1*2 = 67)
 ```
 
 ### 2.2 分发饼干 (Assign Cookies) - 经典双指针贪心

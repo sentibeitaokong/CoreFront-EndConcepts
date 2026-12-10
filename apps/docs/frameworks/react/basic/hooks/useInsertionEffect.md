@@ -1,5 +1,5 @@
 ---
-outline: # 这个页面将显示 h2 和 h3 标题
+outline: [2, 3] # 这个页面将显示 h2 和 h3 标题
 ---
 
 # **[`useInsertionEffect`](https://zh-hans.react.dev/reference/react/useInsertionEffect): CSS-in-JS 库的专属 Hook 与避免布局抖动的利器**

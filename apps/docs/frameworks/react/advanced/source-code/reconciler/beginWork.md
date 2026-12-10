@@ -28,7 +28,7 @@ outline: [2, 4]
 | `Fiber` | 第一个子节点，深度优先遍历继续向下                      |
 | `null`  | 没有子节点，或子树无需处理，工作循环转入 `completeWork` |
 
-## 2. `beignWork` 入口：先判断能否 bailout，再按 tag 分发
+## 2. `beginWork` 入口：先判断能否 bailout，再按 tag 分发
 
 `beginWork` 的第一段代码并不急着执行组件，而是先判断这次更新能否被跳过。
 

@@ -300,7 +300,7 @@ export function persistPlugin({ store }) {
 
 ### 4.2 为什么我对 Store 里的数据进行了解构赋值，页面就不更新了？
 
-- **原理**：`Store` 本质上是一个包裹在 `reactive` 里的对象。正如我们在响应式基础章节讲过的，对 reactive 对象进行结构，提取出的基本数据类型会变成死值，彻底脱离底层的 Proxy 代理网。
+- **原理**：`Store` 本质上是一个包裹在 `reactive` 里的对象。正如我们在响应式基础章节讲过的，对 reactive 对象进行解构，提取出的基本数据类型会变成死值，彻底脱离底层的 Proxy 代理网。
 - **避坑方案**：如果你嫌每次写 `userStore.name` 太长，非要解构出 `name`。你**绝对不能用原生解构**，必须包裹一层 **`storeToRefs`**。
 
 ```javascript

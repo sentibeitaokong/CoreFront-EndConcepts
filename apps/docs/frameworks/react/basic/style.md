@@ -191,7 +191,7 @@ function SubmitButton({ isSubmit, hasError, size }) {
 
 ### 4.2 使用 CSS Modules 时，如果你在 CSS 里写了带中划线的类名（如 `.btn-primary`），在 JS 里怎么引？
 
-- **现象**：在 `xxx.module.css` 里写了 `.btn-primary { ... }`。你在 JS 里如果写 `<div className={styles.btn-primary}>`，JS 引擎会直接报语法错误！因为它把 `-` 当成了减号运算符，试图用 `styles.btn` 去减去 `primary`！
+- **现象**：在 `xxx.module.css` 里写了 `.btn-primary { ... }`。你在 JS 里如果写 `<div className={styles.btn-primary}>`，JS 引擎会把 `-` 当成减号运算符，试图用 `styles.btn` 去减去未定义的变量 `primary`，在运行时直接抛出 `ReferenceError: primary is not defined`！
 - **解法 1**：使用 JS 的方括号属性读取语法：`<div className={styles['btn-primary']}>`。
 - **解法 2（强烈推荐）**：由于你在写 React，请从思维上把所有 CSS 模块的类名当作 JS 变量来对待，**强制在编写 CSS Modules 时也使用驼峰命名法**：`.btnPrimary { ... }`。然后就可以愉快地使用 `styles.btnPrimary` 了。
 
@@ -199,7 +199,7 @@ function SubmitButton({ isSubmit, hasError, size }) {
 import styles from './button.module.css'
 
 function Button() {
-  // styles.btn-primary 会被当成 styles.btn 减去 primary，直接语法错误
+  // styles.btn-primary 会被当成 styles.btn 减去 primary，运行时抛出 ReferenceError
   // 带中划线的类名用方括号读取
   return <div className={styles['btn-primary']} />
 }

@@ -37,6 +37,7 @@ outline: [2, 3] # 这个页面将显示 h2 和 h3 标题
 ```
 
 ```css
+.list-move, /* 对移动中的元素应用过渡 */
 .list-enter-active,
 .list-leave-active {
   transition: all 0.5s ease;
@@ -210,7 +211,7 @@ const removeItem = id => {
 <script setup>
 // :css="false" 时没有 CSS 过渡可探测，必须手动调用 done 告诉 Vue 动画结束
 const onEnter = (el, done) => {
-  animate(el, { opacity: [1, 0] }).finished.then(done)
+  animate(el, { opacity: [0, 1] }).finished.then(done)
 }
 </script>
 

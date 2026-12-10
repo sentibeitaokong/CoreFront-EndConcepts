@@ -39,7 +39,7 @@ CSS 不仅能控制字体的大小和颜色，还能通过阴影、描边、渐�
 控制大小写。
 
 ```css
-text-transform：uppercase /*全部大写*/
+text-transform: uppercase; /* 全部大写 */
 ```
 
 - **常用值**: `uppercase` (全部大写), `lowercase` (全部小写), `capitalize` (首字母大写)。

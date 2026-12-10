@@ -309,7 +309,7 @@ while (true) {
 
 ## 9. 上传进度（fetch 的短板）
 
-XHR 有 `upload.onprogress`，`fetch` **没有原生的上传进度事件**。需要上传进度时有三条路：
+XHR 有 `upload.onprogress`，`fetch` **没有原生的上传进度事件**。需要上传进度时有两条路：
 
 1. **退回 XHR**（最简单，直接用 `xhr.upload.onprogress`）。
 2. **构造 `ReadableStream` 作为请求体**，流式读文件边读边上报进度：

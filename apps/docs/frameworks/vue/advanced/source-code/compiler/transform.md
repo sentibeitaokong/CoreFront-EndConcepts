@@ -31,7 +31,7 @@ interface TransformContext {
   parent: ParentNode | null // 当前节点的父节点
   childIndex: number // 当前节点在父节点 children 中的索引
   hoists: (JSChildNode | null)[] // 静态提升节点数组
-  identifiers: Set<string> // 作用域内声明的标识符集合
+  identifiers: Record<string, number> // 作用域内声明的标识符引用计数
   scopes: { vFor: number; vSlot: number; vPre: number; vOnce: number } // 作用域计数器
 }
 ```
@@ -83,7 +83,7 @@ export const enum PatchFlags {
   STABLE_FRAGMENT = 64, // 稳定的 Fragment（子节点顺序不变）
   KEYED_FRAGMENT = 128, // 带 key 的 Fragment
   UNKEYED_FRAGMENT = 256, // 不带 key 的 Fragment
-  NEED_PATCH = 512, // 需要递归 patch（存在动态子元素）
+  NEED_PATCH = 512, // 需要非 props 补丁（如 ref、自定义指令、生命周期钩子）
   DYNAMIC_SLOTS = 1024, // 动态插槽
   DEV_ROOT_FRAGMENT = 2048, // 开发环境下的根 Fragment
   HOISTED = -1, // 已静态提升
@@ -1286,6 +1286,7 @@ export function createBlock(
 //创建一个用于生成 createVNode/createBlock 代码的 AST 节点
 import {
   CREATE_ELEMENT_VNODE,
+  CREATE_ELEMENT_BLOCK,
   CREATE_BLOCK,
   CREATE_VNODE,
   OPEN_BLOCK,
@@ -1300,6 +1301,7 @@ export function createVNodeCall(
   dynamicProps, // 动态属性
   directives, // 自定义指令
   isBlock = false, // 默认不是 Block
+  disableTracking = false, // 是否禁用动态节点追踪（如 v-for Fragment）
   isComponent = false, // 默认不是组件
 ) {
   // 第一步：智能按需注入运行时辅助函数 (Tree-Shaking 基石)
@@ -1331,6 +1333,7 @@ export function createVNodeCall(
     dynamicProps,
     directives,
     isBlock,
+    disableTracking,
     isComponent,
   }
 }
@@ -1493,7 +1496,7 @@ export const helperNameMap: any = {
           "codegenNode": {
             "type": 14, // NodeTypes.JS_CALL_EXPRESSION
             "callee": "Symbol(createTextVNode)",
-            "arguments": [, /* 上面的 COMPOUND_EXPRESSION */ "1 /* TEXT */"]
+            "arguments": ["/* 上面的 COMPOUND_EXPRESSION */", "1 /* TEXT */"]
           }
         },
         // 注释保留为 COMMENT(3)，代码生成时由 CREATE_COMMENT 转成 _createCommentVNode(...)

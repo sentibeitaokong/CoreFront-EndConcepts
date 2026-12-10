@@ -265,16 +265,12 @@ const { parentNode: hostParentNode } = options
 //靶向更新 只更新动态子节点
 //如果在编译阶段使用了 Vue 的 `<template>`，编译器会将动态节点展平并收集。此时子节点的更新将无视真实的 DOM 层级深度，直接遍历动态数组。
 const patchBlockChildren = (
-  oldVNode: VNode,
-  newVNode: VNode,
+  oldChildren: VNode[],
+  newChildren: VNode[],
   fallbackContainer: RendererElement,
   parentComponent: ComponentInternalInstance | null,
 ) => {
-  // 1. 获取新旧区块收集到的动态子节点数组！
-  const oldChildren = oldVNode.dynamicChildren!
-  const newChildren = newVNode.dynamicChildren!
-
-  // 2. 遍历这个扁平的动态节点数组
+  // 1. 遍历传入的扁平动态子节点数组
   // 核心前提：因为 Block 内部的结构是稳定的 (不稳定结构会被 v-if/v-for 强行切分成新 Block)
   // 所以新旧 dynamicChildren 数组的长度一定是相等的，且同索引位置的节点必定是同一个节点！
   for (let i = 0; i < newChildren.length; i++) {
@@ -427,7 +423,7 @@ export const nodeOps = {
 
 :::
 
-#### 3.3.3 `patchProps`: 比对更新props
+#### 3.2.3 `patchProps`: 比对更新props
 
 :::code-group
 

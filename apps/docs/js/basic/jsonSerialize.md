@@ -160,8 +160,8 @@ console.log(userObject.courses[0]) // "Math"
 - **执行顺序**: 从最内层的键值对开始，逐级向外处理，直到顶层。
 - **返回值**:
   - 返回任何值，该值会替代原始解析出的值。
-  - 返回 `undefined`，该键值对会被从其父对象中删除。
-  - 不返回值 (或返回原始 `value`)，则保持不变。
+  - 返回 `undefined`（或不写 `return`，因为函数默认返回 `undefined`），该键值对会被从其父对象中删除。
+  - 若想保持该属性不变，必须显式 `return value` 返回原始值。
 
 ```js
 const jsonString = '{"name":"Meeting","time":"2023-10-27T10:00:00.000Z"}'

@@ -20,12 +20,12 @@ Git 的分支模型决定了团队如何协作、代码如何集成、版本如�
 Git Flow 用一组**长期分支**和**临时分支**明确职责：
 
 ```tree
-main ──●───────────────●─────●── 正式发布，只合并 release/hotfix
-\ / /
-develop ●──●──●──●──●──●──●── 开发主线，所有 feature 合并到这里
-\ / \
-feature/xx ●──● \ 每个功能一个分支，完成后合回 develop
-hotfix/xx 线上紧急修复，从 main 拉出
+main        ──●─────────────────●──────────●──  正式发布，只合并 release/hotfix
+               \               / \        /
+develop         ●──●─────●──●──●──┼──────●────  开发主线，所有 feature 合并到这里
+                    \   /          \    /
+feature/xx           ●─●            \  /        每个功能一个分支，完成后合回 develop
+hotfix/xx                            ●●         线上紧急修复，从 main 拉出并合回 main/develop
 ```
 
 [width(18,18,23,41)]
@@ -75,9 +75,9 @@ git merge hotfix/payment-crash
 GitHub Flow 只保留一条主干 `main`，所有改动走**短命 feature 分支 + Pull Request**：
 
 ```tree
-main ──●──────●──────●──────●── 任何分支合并即代表「可发布」
-\ / \ /
-feature/a ●──● ●──● 功能分支，合入 main 后立即删除
+main        ──●────────●────────●────────●──  任何分支合并即代表「可发布」
+               \      /          \      /
+feature/a       ●────●            ●────●      功能分支，合入 main 后立即删除
 ```
 
 **流程：**
@@ -105,11 +105,11 @@ git branch -d feature/xxx
 在 GitHub Flow 基础上，增加 `staging`、`production` 等**环境分支**，让代码按环境逐级流动：
 
 ```tree
-main ──●──●──●──●──
-\ \
-staging ─────●──────●──── 测试/预发环境
-\
-production ──────────●──── 生产环境
+main        ──●──●──●──●──────
+                  \     \
+staging            ●─────●────  测试/预发环境
+                          \
+production                 ●──  生产环境
 ```
 
 适合「需要先在测试环境验证、再上生产」的团队。改动从 `main` 合并到 `staging` 验证通过后，再合并到 `production`。

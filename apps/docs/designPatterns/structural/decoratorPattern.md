@@ -68,14 +68,14 @@ console.log(myCoffee.cost()) // 输出: 17
 _注：目前该语法处于 Stage 3 提案阶段，在生产环境中通常需要 Babel 或 TypeScript 支持。_
 
 ```js
-// 定义一个装饰器：记录日志
-function log(target, name, descriptor) {
-  const original = descriptor.value
-  descriptor.value = function (...args) {
-    console.log(`正在执行方法: ${name}，参数: ${args}`)
-    return original.apply(this, args)
+// 定义一个装饰器：记录日志 (Stage 3 签名: (value, context))
+function log(value, context) {
+  if (context.kind === 'method') {
+    return function (...args) {
+      console.log(`正在执行方法: ${String(context.name)}，参数: ${args}`)
+      return value.apply(this, args)
+    }
   }
-  return descriptor
 }
 
 class Calculator {

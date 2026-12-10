@@ -222,7 +222,7 @@ module.exports = {
           passes: 2, // 优化通道次数，次数越多压缩率越高，但略微耗时
         },
       }),
-      // 2. CSS 极速压缩：替代 CssMinimizerPlugin (底层使用 Mozilla 的 Lightning CSS)
+      // 2. CSS 极速压缩：替代 CssMinimizerPlugin (底层使用 Parcel 团队打造的 Lightning CSS)
       new rspack.LightningCssMinimizerRspackPlugin(),
     ],
   },

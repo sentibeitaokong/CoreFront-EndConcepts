@@ -116,7 +116,7 @@ function RegistrationForm() {
 **强烈不建议。**
 
 - React 是一个声明式的 UI 库。如果你需要访问原生的 DOM 节点（比如为了让它 `focus` 或测量它的尺寸），你应当使用 React 提供的 **`useRef`** Hook。
-- 此外，`useId` 生成的字符串通常包含冒号（例如 `:r0:`、`:r2a:`）。在 HTML 中，`id` 包含冒号是完全合法的；但在 CSS 选择器中（`querySelector`），冒号被视为伪类选择器。如果你非要用原生 JS 去抓取它，你还必须手动转义（写成 `document.querySelector('\\:r0\\:')`），极其痛苦。
+- 此外，`useId` 生成的字符串通常包含冒号（例如 `:r0:`、`:r2a:`）。在 HTML 中，`id` 包含冒号是完全合法的；但在 CSS 选择器中（`querySelector`），冒号被视为伪类选择器。如果你非要用原生 JS 去抓取它，你还必须加上 `#` 并手动转义（写成 `document.querySelector('#\\:r0\\:')`），极其痛苦。
 - **避坑方案**：不要将 `useId` 用于任何 CSS 样式选择器或原生 DOM 查询。它生来就是专门服务于无障碍属性绑定的。
 
 ```jsx

@@ -43,11 +43,11 @@ outline: [2, 3] # 这个页面将显示 h2 和 h3 标题
 
 很多浏览器 API 用到了二进制数组，常见的有：
 
-- [Canvas](#canvas)
-- [Fetch API](#fetch-api)
-- [File API](#file-api)
-- [WebSockets](#websocket)
-- [XMLHttpRequest](#ajax)
+- [Canvas](#_5-2-canvas)
+- [Fetch API](#_5-4-fetch-api)
+- [File API](#_5-5-file-api)
+- [WebSockets](#_5-3-websocket)
+- [XMLHttpRequest](#_5-1-ajax)
 
 ## 1. ArrayBuffer 对象
 
@@ -167,7 +167,7 @@ buffer.byteLength // 32
 几点注意。
 
 - 只有带 `maxByteLength` 创建的实例才可调整；其他实例的 `resizable` 是 `false`，对它调用 `resize()` 会抛 `TypeError`。
-- 长度只能增长到 `maxByteLength` 以内，超出去同样抛 `TypeError`；缩小则是直接丢弃后面的字节。
+- 长度只能增长到 `maxByteLength` 以内，超出去会抛 `RangeError`；缩小则是直接丢弃后面的字节。
 - 调整之后，创建时没有指定长度的视图“**跟随长度**”，buffer 变大它的 `length` 也跟着变大；指定了长度（或偏移）的视图长度定死，不会跟着变。
 - 缩容之后，通过旧视图访问超出的部分一律按越界规则处理（读得到 `undefined`，写入被忽略）。
 
@@ -203,7 +203,7 @@ moved.byteLength // 8，字节内容原样保留
 
 分离之后原对象与它的视图长度都变成 0，再读写会抛 `TypeError`。同族方法共三个，区别只在于是否复制、结果长度是否可变。
 
-- `transfer(newByteLength?)`：返回长度**可变**（`resizable`）的新实例，不复制字节。
+- `transfer(newByteLength?)`：保留原实例的 `resizable` 属性（原实例可变则新实例也可变，原实例定长则新实例也定长），不复制字节。
 - `transferToFixedLength(newByteLength?)`：返回长度**固定**的新实例，同样不复制字节。
 - `slice(start, end)`：与 transfer 相反，`slice` 会**复制**字节，原对象保持可用。
 
@@ -1179,7 +1179,7 @@ xhr.send()
 
 ```js
 xhr.onreadystatechange = function () {
-  if (req.readyState === 4) {
+  if (xhr.readyState === 4) {
     const arrayResponse = xhr.response
     const dataView = new DataView(arrayResponse)
     const ints = new Uint32Array(dataView.byteLength / 4)
@@ -1864,7 +1864,7 @@ Atomics.or(sharedArray, index, value)
 Atomics.xor(sharedArray, index, value)
 ```
 
-`Atomic.xor` 把`value`与`sharedArray[index]`做位运算`xor`后放回，返回旧值。
+`Atomics.xor` 把`value`与`sharedArray[index]`做位运算`xor`后放回，返回旧值。
 
 ### 7.5 其他方法
 
@@ -1931,8 +1931,8 @@ function consume() {
   while (Atomics.load(shared, READY) === 0) {
     Atomics.wait(shared, READY, 0) // 计数为 0 就休眠
   }
-  const index = Atomics.sub(shared, READY, 1) // 取走一个，返回取走前的计数
-  return Atomics.load(shared, DATA + index)
+  const index = Atomics.sub(shared, READY, 1) // 取走一个，返回减 1 前的旧计数
+  return Atomics.load(shared, DATA + index - 1)
 }
 ```
 
@@ -1959,7 +1959,7 @@ function consume() {
 
 限制也要记住：
 
-- 除 `isLockFree` 之外，参数必须是**基于 `SharedArrayBuffer` 的整型视图**（`Int8Array` 到 `BigUint64Array`）。传入普通 `ArrayBuffer` 上的视图或浮点视图（`Float32Array`、`Float64Array`）都会抛 `TypeError`。
+- 除 `isLockFree` 之外，参数必须是**整型视图**（`Int8Array` 到 `BigUint64Array`），传入浮点视图（`Float32Array`、`Float64Array`）或 `Uint8ClampedArray` 会抛 `TypeError`。从 ES2020 起，`Atomics.load`、`Atomics.store`、`Atomics.add` 等常规原子读写与运算方法也支持普通 `ArrayBuffer` 的整型视图；但 `wait` / `waitAsync` / `notify` 仍然要求视图基于 `SharedArrayBuffer`。
 - `wait` / `notify` 额外要求视图是 `Int32Array` 或 `BigInt64Array`，其他整型视图不行。
 - 所有方法都**没有字节序参数**，一律按本机字节序读写；处理跨端序数据只能自己转换（见 3.5 节）。
 - `wait` 不允许在主线程调用，会抛 `TypeError`；主线程需要等待时用 `waitAsync()`，它立即返回 `{ async: true, value: Promise }`，把阻塞变成异步。

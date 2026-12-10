@@ -709,7 +709,7 @@ const myEdges = [
   { u: 'A', v: 'D', weight: -4 }, // 注意这里有一条负权边
   { u: 'B', v: 'C', weight: -3 }, // 注意这里有一条负权边
   { u: 'B', v: 'D', weight: 9 },
-  { u: 'C', v: 'B', weight: -2 }, // 这条边加上 B->C 形成了 B-C-B 环，但 7-3-2 = 2，不是负权环
+  { u: 'C', v: 'B', weight: 5 }, // 与 B->C(-3) 形成 B-C-B 环，环总权为 -3 + 5 = 2 > 0，不是负权环
   { u: 'D', v: 'S', weight: 2 },
   { u: 'D', v: 'C', weight: 7 },
 ]
@@ -717,7 +717,7 @@ const myEdges = [
 try {
   const result = bellmanFord(myVertices, myEdges, 'S')
   console.log('S 到各点的最短距离:', result.distances)
-  // 输出: { S: 0, A: 6, B: 2, C: 4, D: 2 }
+  // 输出: { S: 0, A: 6, B: 7, C: 4, D: 2 }
 } catch (error) {
   console.error(error.message)
 }

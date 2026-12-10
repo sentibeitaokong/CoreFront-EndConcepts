@@ -383,7 +383,7 @@ if (!Function.prototype.bind) {
       fNOP = function () {},
       fBound = function () {
         return fToBind.apply(
-          this instanceof fNOP && oThis ? this : oThis, //new绑定>硬绑定的关键  // [!code highlight]
+          this instanceof fNOP ? this : oThis, //new绑定>硬绑定的关键  // [!code highlight]
           aArgs.concat(Array.prototype.slice.call(arguments)),
         )
       }

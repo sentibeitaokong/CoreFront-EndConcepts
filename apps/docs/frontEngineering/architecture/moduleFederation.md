@@ -688,19 +688,18 @@ export default routes
 ```
 
 ```ts [Host]
-//  统一消费远程路由
+// 统一消费远程路由
+// 注意：Module Federation 的远程导入须为可静态分析的字面量路径（不带 './'），
+// 纯动态模板字符串 import(`${scope}/${module}`) 无法被打包器静态解析为远程模块
 async function registerRemoteRoutes(router: Router) {
   const remoteApps = [
-    { name: 'order', scope: 'order', module: './routes' },
-    { name: 'user', scope: 'user', module: './routes' },
+    { name: 'order', loader: () => import('order/routes') },
+    { name: 'user', loader: () => import('user/routes') },
   ]
 
   for (const app of remoteApps) {
     try {
-      const { default: routes } = await import(
-        /* webpackChunkName: "remote-[request]" */
-        `${app.scope}/${app.module}`
-      )
+      const { default: routes } = await app.loader()
       router.addRoute({
         path: `/${app.name}`,
         component: () => import('@/layouts/AppLayout.vue'),
@@ -990,6 +989,10 @@ Module Federation **不提供 CSS 隔离能力**。多个应用的样式加载�
 :::code-group
 
 ```ts[utils/loadRemoteWithFallback.ts]
+import { defineAsyncComponent } from 'vue'
+import ModuleUnavailable from '@/components/ModuleUnavailable.vue'
+import ModuleLoadError from '@/components/ModuleLoadError.vue'
+
 async function loadRemoteWithFallback<T>(
   remoteImport: () => Promise<T>,
   fallback: T,
@@ -1012,14 +1015,14 @@ async function loadRemoteWithFallback<T>(
   return fallback
 }
 
-// 使用
+// 使用（fallback 与 Vue 的 errorComponent 均须直接传入组件，而非 () => import(...) 工厂函数）
 const OrderApp = defineAsyncComponent({
   loader: () =>
     loadRemoteWithFallback(
-      () => import('order/OrderApp'),
-      () => import('@/components/ModuleUnavailable.vue') // 降级组件
+      () => import('order/OrderApp').then(m => m.default),
+      ModuleUnavailable // 静态导入的降级组件
     ),
-  errorComponent: () => import('@/components/ModuleLoadError.vue'),
+  errorComponent: ModuleLoadError,
   delay: 200,           // 200ms 后显示 loading
   timeout: 10000,       // 10 秒超时
 })

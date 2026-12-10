@@ -183,10 +183,10 @@ font-family:
 @font-face {
   font-family: 'iconfont';
   src: url('/fonts/iconfont.woff2') format('woff2');
+  font-display: block;
 }
 .icon {
   font-family: 'iconfont';
-  font-display: block;
 }
 ```
 

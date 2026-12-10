@@ -142,8 +142,8 @@ function divide(a, b) {
   }
 }
 
-console.log(divide(10, 2)) // 5, "Divide operation attempted."
-console.log(divide(10, 0)) // "Error in divide function: Division by zero is not allowed.", "Divide operation attempted.", null
+console.log(divide(10, 2)) // 先打印 "Divide operation attempted."，再打印 5
+console.log(divide(10, 0)) // 依次打印 "Error in divide function: Division by zero is not allowed."、"Divide operation attempted."、null
 ```
 
 **省略 `catch` 参数**：ES2019 起 `catch` 的参数可省略。当“**失败**”本身就是预期结果时，`catch {}` 更诚实，也不会触发 lint 的“**变量未使用**”提示。
@@ -647,14 +647,18 @@ window.onerror = function (message, source, lineno, colno, error) {
 需要更细的控制，可以用 `addEventListener` 监听 `error` 事件：
 
 ```js
-window.addEventListener('error', event => {
-  if (event instanceof ErrorEvent) {
-    console.error('脚本错误:', event.error ?? event.message)
-    return
-  }
-  // 资源（img / script / link）加载失败也走 error 事件，此时 event.target 是那个元素
-  console.error('资源加载失败:', event.target)
-})
+window.addEventListener(
+  'error',
+  event => {
+    if (event instanceof ErrorEvent) {
+      console.error('脚本错误:', event.error ?? event.message)
+      return
+    }
+    // 资源（img / script / link）加载失败也走 error 事件，此时 event.target 是那个元素
+    console.error('资源加载失败:', event.target)
+  },
+  true, // 资源加载错误不冒泡，必须在捕获阶段监听
+)
 ```
 
 两者的差别：`onerror` 是单值属性，重复赋值**互相覆盖**；`addEventListener` 可叠加监听器，用 `event.preventDefault()` 代替 `return true`。**资源加载错误不会冒泡**，必须在捕获阶段监听。
@@ -694,7 +698,7 @@ window.onunhandledrejection = function (event) {
   // event.promise 是被拒绝的 Promise 对象
   // event.reason 是拒绝的原因
   // 通常用于上报 Promise 拒绝信息
-  // return true; // 阻止浏览器默认行为
+  // event.preventDefault() // 或 return false，阻止浏览器默认行为（控制台报错）
 }
 
 // 示例：一个未处理的 Promise 拒绝
@@ -710,7 +714,7 @@ const pending = Promise.reject(new Error('失败'))
 setTimeout(() => pending.catch(() => {}), 0)
 ```
 
-反过来，补上处理函数后浏览器会再触发一次 `rejectionhandled`。`event.promise` 是被拒绝的 Promise，`event.reason` 是拒绝原因；`event.preventDefault()`（在 `onunhandledrejection` 里是 `return true`）可阻止默认输出。
+反过来，补上处理函数后浏览器会再触发一次 `rejectionhandled`。`event.promise` 是被拒绝的 Promise，`event.reason` 是拒绝原因；调用 `event.preventDefault()`（或在 `onunhandledrejection` 中 `return false`）可阻止默认输出。
 
 ### **4.2 Node.js 环境**
 
