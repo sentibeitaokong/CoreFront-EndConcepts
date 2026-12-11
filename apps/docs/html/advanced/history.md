@@ -418,6 +418,4 @@ window.addEventListener('popstate', () => {
 ### 5.7 为什么 `history.state` 首次加载是 `null`，刷新后却有值？
 
 - **首次进入页面**（还没调用过 `pushState`）时，当前历史条目没有绑定 state，所以 `history.state === null`。
-- 一旦 `pushState` 存了 state，浏览器会**随历史记录持久化**这个对象，F5 刷新后 `history.state` 依然能读回。
-
-利用这一点，可在刷新后通过 `history.state` 恢复页面状态（如「用户来自列表第几页」）。
+- 一旦`pushState`存了state，浏览器会**随历史记录持久化**这个对象，F5刷新后`history.state`依然能读回。

@@ -167,8 +167,6 @@ xhr.send(formData)
 
 ### 3.1 使用 `async/await` 发送 POST 请求 (推荐)
 
-这是目前最优雅的写法。
-
 ```js
 async function postUser() {
   const url = 'https://api.example.com/users'
@@ -215,7 +213,7 @@ fetch('/upload', {
 
 取消重复请求是对于减少HTTP请求的一个处理、相比于防抖节流来说是更加自动化的、这篇文章会从`xhr`、`fetch`、`axios`三个方向来实现这个需求、并会基于原生的`xhr`实现取消重复请求
 
-#### 1. `xhr`的取消原理
+#### 3.3.1 `xhr`的取消原理
 
 `xhr`也就是`XMLHttpRequest`类的实例、提供了一个`api abort`取消请求
 
@@ -233,7 +231,7 @@ xhr.send()
 xhr.abort()
 ```
 
-#### 2. `Fetch`的取消原理
+#### 3.3.2 `Fetch`的取消原理
 
 与上面类似、提供了一个`AbortController`类、并且具有`abort api`
 
@@ -258,7 +256,7 @@ controller.abort({
 })
 ```
 
-#### 3. `Axios`的取消原理
+#### 3.3.3 `Axios`的取消原理
 
 `Axios`库利用`axios.CancelToken`来取消请求
 
@@ -287,7 +285,7 @@ function send() {
 }
 ```
 
-#### 4. 手动实现取消重复请求
+#### 3.3.4 手动实现取消重复请求
 
 重复请求的特点肯定是`url`是一样的、参数是一样的、所以我们只需要判断这两样东西是不是相等即可
 

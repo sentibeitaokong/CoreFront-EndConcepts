@@ -90,8 +90,6 @@ if ('geolocation' in navigator) {
 | **`timeout`**            | Number  | `Infinity` | **超时时间**（毫秒）。超过该时间未定位成功则触发 `error`（Code 3）。                                          |
 | **`maximumAge`**         | Number  | `0`        | **允许返回的缓存时间**（毫秒）。`0` 表示强制获取最新位置；`Infinity` 表示接受任意旧的缓存位置。               |
 
-一个推荐配置示例：
-
 ```js
 const options = {
   enableHighAccuracy: false, // 非地图类应用建议关闭，省电又快

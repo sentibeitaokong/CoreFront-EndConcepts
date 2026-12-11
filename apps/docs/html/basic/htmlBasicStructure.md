@@ -99,10 +99,7 @@ HTML (HyperText Markup Language) 是网页的骨架。无论网页多么复杂�
 
 ### 4.2 为什么我的中文变成了乱码（）？
 
-**原因**：
-
-1.  没有写 `<meta charset="UTF-8">`。
-2.  或者，HTML 文件本身的保存编码不是 UTF-8（例如保存成了 GBK），但浏览器强行用 UTF-8 解析。
+**原因**： 没有写 `<meta charset="UTF-8">`, 或者HTML 文件本身的保存编码不是 UTF-8（例如保存成了 GBK），但浏览器强行用 UTF-8 解析。
 
 **解法**：确保编辑器（VS Code）右下角显示 "UTF-8"，并且代码里明确写了 charset meta 标签。
 

@@ -23,8 +23,6 @@ HTML5 引入了许多语义化的 `type` 值。在移动端，这些类型能**�
 
 ## 2. 核心增强属性 (Attributes)
 
-这些属性让表单变得“**智能**”。
-
 ### 2.1 验证与限制
 
 [width(23,36,41)]
@@ -110,7 +108,7 @@ input::-moz-placeholder {
 
 现代浏览器（尤其是 Chrome）为了帮用户记密码，有时会忽略 `off` 设置。
 
-**解法**: 给 `name` 或 `id` 起个随机怪异的名字，或者在 `type="password"` 上方放一个隐藏的 input 迷惑浏览器。
+**解法**: 给 `name` 或 `id` 起个随机怪异的名字，或者在 `type="password"`上方放一个隐藏的input迷惑浏览器。
 
 ### 4.4 原生验证提示框太丑，怎么改？
 
@@ -128,7 +126,7 @@ input::-moz-placeholder {
 
 ### 4.6 为什么 `<input type="date">` 在 PC 端样式很难看？
 
-**现状**: 原生日期选择器在 Chrome PC 端样式非常简陋，且无法通过 CSS 定制。在 Safari/Firefox 上长得还不一样。
+**现状**: 原生日期选择器在Chrome PC端样式非常简陋，且无法通过CSS定制。在Safari/Firefox上长得还不一样。
 
 **解法**: 商业项目中通常**不使用原生 date**，而是使用 JS 组件库（如 Flatpickr, Ant Design DatePicker）来保证 UI 一致性。但在**移动端**，强烈建议使用原生 `date`，因为能唤起系统级的原生滚轮，体验最好。
 

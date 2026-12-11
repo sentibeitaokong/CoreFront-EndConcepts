@@ -151,8 +151,6 @@ _注: `playsinline` 是为了兼容 iOS Safari，防止视频自动全屏播放�
 
 **没有绝对的方法**。只要浏览器能显示，用户就能拿到资源（F12、抓包）。
 
-**防君子不防小人**:
-
 - **图片**: 禁用右键 `oncontextmenu="return false;"`。
 - **视频**: 使用 `controlsList="nodownload"` (Chrome 专属属性)。
   ```html
